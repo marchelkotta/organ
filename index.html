@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AR Organ Manusia</title>
+<style>
+:root{--panel:rgba(255,255,255,.94);--text:#0f172a;--muted:#475569;--chip:#e2e8f0;--acc:#f43f5e;--ok:#16a34a;--no:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:rgba(15,23,42,.92);--text:#f1f5f9;--muted:#94a3b8;--chip:#1e293b}}
+:root[data-theme="dark"]{--panel:rgba(15,23,42,.92);--text:#f1f5f9;--muted:#94a3b8;--chip:#1e293b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 50% 30%,#312e5a,#0b1120 70%)}
+#video,#c{position:absolute;inset:0;width:100%;height:100%}
+#video{object-fit:cover}#c{touch-action:none}
+.screen{position:absolute;inset:0;z-index:2;overflow-y:auto;color:#fff}
+button{font:inherit;cursor:pointer;border:0}
+#home{padding:28px 18px 24px;text-align:center}
+#home h1{font-size:28px;margin:8px 0 4px}#home p.s{margin:0 auto 22px;color:#cbd5e1;max-width:420px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:0 auto 16px}
+.oc{border-radius:20px;padding:20px 12px;color:#fff;background:linear-gradient(145deg,var(--a),var(--b));box-shadow:0 10px 24px #0006;transition:transform .15s}
+.oc:active{transform:scale(.96)}.oc:last-child{grid-column:1/-1}.oc i{display:block;font-style:normal;font-size:46px;margin-bottom:6px}
+.oc b{display:block;font-size:17px}.oc span{font-size:12px;opacity:.9}
+.qb{display:block;width:100%;max-width:520px;margin:0 auto;padding:16px;border-radius:18px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#7c3aed,#06b6d4)}
+.top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;z-index:3}
+.pill{background:#ffffff26;color:#fff;border-radius:999px;padding:9px 15px;font-size:13px;backdrop-filter:blur(6px)}
+#cam{background:var(--acc)}
+#hint{position:absolute;top:62px;left:0;right:0;text-align:center;font-size:12px;color:#e2e8f0;z-index:3;pointer-events:none}
+#view{pointer-events:none;overflow:hidden}
+#sheet{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:auto}
+.panel{background:var(--panel);color:var(--text);border-radius:18px;padding:14px 16px;backdrop-filter:blur(10px);max-width:640px;margin:0 auto 10px;box-shadow:0 8px 30px #0006}
+#info{max-height:40vh;overflow:auto}#info h2{margin:0 0 4px;font-size:19px}#info p{margin:0 0 8px;font-size:14px;line-height:1.5}
+#parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#parts span{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px}
+#info small{color:var(--muted);font-size:12px;line-height:1.4;display:block}
+#tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#tabs button{background:var(--chip);color:var(--text);border-radius:999px;padding:9px 15px;font-size:14px}
+#tabs button.on{background:var(--acc);color:#fff}
+#quiz{padding:70px 14px 24px}
+#quiz .panel{margin-top:0}
+.bar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#06b6d4);transition:width .3s}
+.meta{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+.q{font-size:18px;font-weight:700;margin:4px 0 14px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:var(--chip);color:var(--text);border-radius:14px;padding:13px 14px;margin-bottom:9px;font-size:15px;border:2px solid transparent}
+.opt.ok{background:#16a34a22;border-color:var(--ok)}.opt.no{background:#dc262622;border-color:var(--no)}
+.fb{font-size:14px;line-height:1.5;margin:6px 0 12px}
+.go{background:var(--acc);color:#fff;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:600;margin-right:8px}
+.go.alt{background:var(--chip);color:var(--text)}
+.big{font-size:56px;text-align:center}.sc{font-size:32px;font-weight:800;text-align:center;margin:4px 0}
+#d,#parts,#f,#h{display:none}#info{max-height:46vh;padding-top:8px}#hd{width:42px;height:5px;border-radius:9px;background:var(--muted);opacity:.5;margin:0 auto 8px;cursor:pointer}#info.min #tabc,#info.min #seg{display:none}#seg{display:flex;gap:6px;margin:8px 0 10px;background:var(--chip);border-radius:12px;padding:4px}#seg button{flex:1;background:none;color:var(--muted);border-radius:9px;padding:7px 2px;font-size:13px}#seg button.on{background:var(--acc);color:#fff;font-weight:600}#tabc p{margin:0 0 8px;font-size:14px;line-height:1.55}#tabc .lk{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:13px}#tabc small{color:var(--muted);font-size:12.5px;line-height:1.45;display:block}.it{padding:8px 0;border-bottom:1px solid var(--chip)}.it:last-child{border:0}.it b{display:block;font-size:14px;margin-bottom:2px}.it span{font-size:13.5px;line-height:1.5;color:var(--muted)}.nav{position:absolute;top:40%;width:42px;height:42px;border-radius:50%;background:#ffffff26;color:#fff;font-size:26px;line-height:1;backdrop-filter:blur(6px);pointer-events:auto;z-index:3}.nav.l{left:10px}.nav.r{right:10px}#tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}#tabs button{flex:0 0 auto}#prog{display:inline-block;background:#ffffff1f;border-radius:999px;padding:6px 14px;font-size:13px;color:#e2e8f0;margin:-10px 0 20px}.oc{position:relative}.oc em{display:block;font-style:normal;font-size:11px;opacity:.8;margin-top:4px}.oc.seen::after{content:'\2713';position:absolute;top:8px;right:10px;background:#fff;color:#16a34a;width:22px;height:22px;border-radius:50%;font-size:14px;line-height:22px;font-weight:700}</style>
+</head>
+<body>
+<video id="video" playsinline muted hidden></video>
+<canvas id="c" hidden></canvas>
+
+<section id="home" class="screen">
+  <div style="font-size:54px">❤️</div>
+  <h1>AR Organ Manusia</h1>
+  <p class="s">Pilih organ untuk dilihat dalam 3D atau mode kamera, lalu uji pemahamanmu lewat quiz.</p><div id="prog"></div>
+  <div class="grid" id="grid"></div>
+  <button class="qb" onclick="startQuiz()">📝 Mulai Quiz (10 soal acak dari 18)</button>
+</section>
+
+<section id="view" class="screen" hidden>
+  <div class="top" style="pointer-events:auto"><button class="pill" onclick="go('home')">← Home</button><button class="pill" id="xr" onclick="toggleX()">◐ Tembus</button><button class="pill" id="cam">📷 Kamera</button></div>
+  <button class="nav l" onclick="nav(-1)">‹</button><button class="nav r" onclick="nav(1)">›</button><div id="hint">Geser untuk memutar · cubit atau scroll untuk zoom</div>
+  <div id="sheet">
+    <div id="info" class="panel"><div id="hd" onclick="this.parentNode.classList.toggle('min')"></div><h2 id="t"></h2><p id="d"></p><div id="parts"></div><small id="f"></small><small id="h" style="margin-top:5px"></small><div id="seg"></div><div id="tabc"></div></div>
+    <div id="tabs"></div>
+  </div>
+</section>
+
+<section id="quiz" class="screen" hidden><div class="top"><button class="pill" onclick="go('home')">← Home</button></div><div class="panel" id="qbox"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)};
+var ORDER=["otak","paru","hati","usus"];
+var D={
+ otak:{n:"Otak",e:"🧠",a:"#ec4899",b:"#7c3aed",tag:"Pusat kendali tubuh",d:"Otak adalah pusat kendali tubuh. Ia mengatur pikiran, ingatan, emosi, gerakan, dan fungsi vital seperti pernapasan dan detak jantung.",p:["Otak besar","Otak kecil","Batang otak"],f:"💡 Beratnya sekitar 1,4 kg dan memakai kira-kira 20% energi tubuh."},
+ paru:{n:"Paru-paru",e:"🌬️",a:"#f472b6",b:"#0ea5e9",tag:"Penukar oksigen",d:"Paru-paru menukar gas: menyerap oksigen dari udara yang dihirup dan membuang karbon dioksida saat kita menghembuskan napas.",p:["Trakea","Bronkus","Paru kiri & kanan"],f:"💡 Ada sekitar 300 juta alveolus (kantong udara kecil) di kedua paru."},
+ hati:{n:"Hati",e:"🟤",a:"#b45309",b:"#7f1d1d",tag:"Penyaring racun",d:"Hati menyaring racun dari darah, membuat empedu untuk mencerna lemak, serta menyimpan energi dan vitamin.",p:["Lobus hati","Kantong empedu"],f:"💡 Hati adalah organ dalam terbesar dan bisa tumbuh kembali setelah sebagian diangkat."},
+ usus:{n:"Usus",e:"🌀",a:"#fb923c",b:"#dc2626",tag:"Penyerap nutrisi",d:"Usus halus menyerap nutrisi dari makanan, sedangkan usus besar menyerap air dan membentuk sisa makanan menjadi feses.",p:["Usus halus (oranye)","Usus besar (merah bata)"],f:"💡 Panjang usus halus bisa mencapai 6–7 meter pada orang dewasa."}
+};
+D.jantung={n:"Jantung",e:"❤️",a:"#ef4444",b:"#991b1b",tag:"Pompa darah",d:"Jantung memompa darah ke seluruh tubuh sehingga oksigen dan nutrisi sampai ke setiap sel. Ia berdetak tanpa henti sepanjang hidup.",p:["Aorta (merah)","Arteri paru (biru)","Vena cava (biru)"],f:"💡 Jantung berdetak sekitar 100.000 kali sehari."};
+D.ginjal={n:"Ginjal",e:"💧",a:"#f97316",b:"#9f1239",tag:"Penyaring darah",d:"Ginjal menyaring darah, membuang limbah dan kelebihan cairan dalam bentuk urin, serta menjaga keseimbangan garam dan tekanan darah.",p:["Ginjal kiri & kanan","Ureter (kuning)"],f:"💡 Kedua ginjal menyaring seluruh darah tubuh puluhan kali sehari."};
+D.lambung={n:"Lambung",e:"🥣",a:"#fbbf24",b:"#ea580c",tag:"Pencerna makanan",d:"Lambung mengaduk makanan dan mencampurnya dengan asam dan enzim menjadi bubur cair (kimus) yang siap dicerna di usus halus.",p:["Kerongkongan","Badan lambung","Duodenum (oranye)"],f:"💡 Lambung dewasa dapat menampung sekitar 1–1,5 liter makanan."};
+ORDER=["otak","paru","jantung","hati","ginjal","lambung","usus"];
+var H={otak:"tidur cukup 7–9 jam, rutin berolahraga, dan pakai helm untuk melindungi kepala.",paru:"jangan merokok, hindari asap dan polusi, serta latih pernapasan lewat olahraga.",jantung:"kurangi gorengan dan garam, olahraga rutin, dan kelola stres.",hati:"batasi alkohol, jaga berat badan, dan jangan sembarang minum obat tanpa resep.",ginjal:"minum air putih cukup, batasi garam, dan jangan menahan buang air kecil.",lambung:"makan teratur, kurangi makanan terlalu pedas atau asam, dan batasi kafein.",usus:"banyak makan serat (sayur dan buah), minum cukup air, dan jaga kebersihan makanan."};
+var seen={},curTab=0,TN=['Ringkasan','Fungsi','Bagian','Kesehatan'];
+var X={
+otak:{s:'Sistem saraf',l:'Berada di dalam tengkorak dan dilindungi tiga lapisan selaput (meninges) serta cairan serebrospinal.',f:[['Berpikir dan belajar','Korteks otak besar mengolah bahasa, logika, dan ingatan.'],['Mengendalikan gerak','Mengirim perintah ke otot lewat sumsum tulang belakang dan saraf.'],['Mengolah indra','Menerjemahkan sinyal penglihatan, pendengaran, rasa, dan sentuhan.'],['Mengatur fungsi vital','Batang otak menjaga napas, detak jantung, dan kesadaran.']],p:[['Otak besar (cerebrum)','Terbagi dua belahan kiri dan kanan; pusat pikiran, ingatan, dan emosi.'],['Otak kecil (cerebellum)','Menjaga keseimbangan, postur, dan koordinasi gerak halus.'],['Batang otak','Penghubung otak dengan sumsum tulang belakang; mengatur fungsi otomatis.']],g:'Stroke, migrain, cedera kepala, dan demensia.'},
+paru:{s:'Sistem pernapasan',l:'Di rongga dada, diapit tulang rusuk dan bersebelahan dengan jantung.',f:[['Pertukaran gas','Oksigen masuk ke darah dan karbon dioksida dibuang di alveolus.'],['Menyaring udara','Rambut getar dan lendir di saluran napas menangkap debu dan kuman.'],['Menjaga keasaman darah','Pembuangan karbon dioksida membantu menjaga pH darah.'],['Membantu berbicara','Aliran udara dari paru menggetarkan pita suara.']],p:[['Trakea','Pipa udara bercincin tulang rawan yang bercabang menjadi dua bronkus.'],['Bronkus dan bronkiolus','Cabang saluran napas yang makin kecil menuju alveolus.'],['Paru kanan dan kiri','Kanan tiga lobus, kiri dua lobus karena berbagi ruang dengan jantung.']],g:'Asma, pneumonia, TBC, dan penyakit paru obstruktif kronis (PPOK).'},
+jantung:{s:'Sistem peredaran darah',l:'Di tengah rongga dada, sedikit condong ke kiri, di antara kedua paru. Memiliki empat ruang: dua serambi dan dua bilik.',f:[['Memompa darah','Mengalirkan darah ke paru dan ke seluruh tubuh tanpa henti.'],['Mengantar oksigen','Darah kaya oksigen dari paru dibagikan ke semua jaringan.'],['Mengatur tekanan darah','Kekuatan dan laju pompa menentukan tekanan di pembuluh.'],['Menjaga irama','Sel pemacu alami (nodus SA) menghasilkan sinyal detak.']],p:[['Aorta (merah)','Arteri terbesar; membawa darah kaya oksigen ke seluruh tubuh.'],['Arteri paru (biru)','Membawa darah miskin oksigen dari jantung ke paru.'],['Vena cava (biru)','Mengembalikan darah dari tubuh ke serambi kanan.']],g:'Penyakit jantung koroner, hipertensi, gagal jantung, dan aritmia.'},
+hati:{s:'Sistem pencernaan',l:'Di perut kanan atas, tepat di bawah diafragma.',f:[['Menyaring racun','Menetralkan alkohol, obat, dan zat berbahaya dari darah.'],['Membuat empedu','Empedu membantu mencerna dan menyerap lemak.'],['Mengolah nutrisi','Menyimpan glukosa sebagai glikogen serta menyimpan vitamin dan zat besi.'],['Membuat protein darah','Memproduksi albumin dan faktor pembekuan darah.']],p:[['Lobus hati','Berisi sel hati (hepatosit) yang bekerja menyaring dan mengolah darah.'],['Kantong empedu (hijau)','Menyimpan dan memekatkan empedu sebelum dialirkan ke usus halus.']],g:'Hepatitis, perlemakan hati, sirosis, dan batu empedu.'},
+ginjal:{s:'Sistem ekskresi',l:'Di belakang rongga perut, di kedua sisi tulang belakang bagian pinggang.',f:[['Menyaring darah','Nefron menyaring limbah dan kelebihan cairan menjadi urin.'],['Menjaga cairan dan garam','Mengatur keseimbangan air, natrium, dan kalium.'],['Mengatur tekanan darah','Menghasilkan hormon renin yang memengaruhi tekanan darah.'],['Mendukung darah dan tulang','Menghasilkan eritropoietin dan mengaktifkan vitamin D.']],p:[['Ginjal kiri dan kanan','Berbentuk kacang; masing-masing berisi sekitar satu juta nefron.'],['Ureter (kuning)','Saluran yang mengalirkan urin dari ginjal ke kandung kemih.']],g:'Batu ginjal, infeksi saluran kemih, dan penyakit ginjal kronis.'},
+lambung:{s:'Sistem pencernaan',l:'Di perut kiri atas, di bawah diafragma, antara kerongkongan dan usus halus.',f:[['Mengaduk makanan','Dinding otot meremas makanan menjadi bubur cair (kimus).'],['Mencerna protein','Asam klorida dan enzim pepsin memecah protein.'],['Membunuh kuman','Keasaman tinggi membantu membasmi mikroba pada makanan.'],['Mengatur pengosongan','Katup pilorus melepas kimus sedikit demi sedikit ke usus halus.']],p:[['Kerongkongan','Saluran otot yang mendorong makanan ke lambung.'],['Badan lambung','Bagian utama yang mengaduk dan menampung makanan.'],['Duodenum (oranye)','Bagian pertama usus halus yang menerima kimus dari lambung.']],g:'Gastritis, tukak lambung, dan refluks asam (GERD).'},
+usus:{s:'Sistem pencernaan',l:'Memenuhi rongga perut; usus halus di tengah, usus besar membingkainya.',f:[['Menyerap nutrisi','Jonjot (vili) usus halus menyerap gula, asam amino, lemak, dan vitamin.'],['Menyerap air','Usus besar menyerap air dan mineral dari sisa makanan.'],['Membentuk feses','Sisa makanan dipadatkan lalu dikeluarkan lewat rektum.'],['Menjaga imunitas','Sebagian besar jaringan imun dan mikrobiota usus berada di sini.']],p:[['Usus halus (oranye)','Terdiri atas duodenum, jejunum, dan ileum; tempat utama penyerapan.'],['Usus besar (merah bata)','Kolon dengan sekat (haustra); menyerap air dan membentuk feses.']],g:'Diare, sembelit, radang usus, dan apendisitis.'}};
+function upd(){var c=0;[].forEach.call($('grid').children,function(b,i){var s=!!seen[ORDER[i]];b.classList.toggle('seen',s);if(s)c++});$('prog').textContent='Dipelajari: '+c+' / '+ORDER.length+' organ'}
+function nav(s){show(ORDER[(ORDER.indexOf(cur)+s+ORDER.length)%ORDER.length])}
+function renderTab(){var k=cur,d=D[k],x=X[k],h='';
+if(curTab===0)h='<small style=color:var(--acc);font-weight:600>'+x.s.toUpperCase()+'</small><p>'+d.d+'</p><p class=lk>📍 '+x.l+'</p><small>'+d.f+'</small>';
+else if(curTab===1)h=x.f.map(function(a,i){return'<div class=it><b>'+(i+1)+'. '+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
+else if(curTab===2)h=x.p.map(function(a){return'<div class=it><b>'+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
+else h='<div class=it><b>⚠️ Gangguan umum</b><span>'+x.g+'</span></div><div class=it><b>🛡️ Cara menjaga</b><span>'+H[k]+'</span></div>';
+$('tabc').innerHTML=h;[].forEach.call($('seg').children,function(b,i){b.classList.toggle('on',i===curTab)})}
+TN.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){curTab=i;renderTab()};$('seg').appendChild(b)});
+ORDER.forEach(function(k){var d=D[k],b=document.createElement("button");b.className="oc";b.style.setProperty("--a",d.a);b.style.setProperty("--b",d.b);
+ b.innerHTML="<i>"+d.e+"</i><b>"+d.n+"</b><span>"+X[k].s+"</span><em>"+d.tag+"</em>";b.onclick=function(){go("view");show(k)};$("grid").appendChild(b);
+ var t=document.createElement("button");t.textContent=d.e+" "+d.n;t.dataset.k=k;t.onclick=function(){show(k)};$("tabs").appendChild(t)});
+
+/* ---------- 3D ---------- */
+var R=new THREE.WebGLRenderer({canvas:$("c"),alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+var S=new THREE.Scene(),CAM=new THREE.PerspectiveCamera(45,1,.1,100);CAM.position.set(0,.3,6.2);
+S.add(new THREE.HemisphereLight(0xffffff,0x6b3a5a,.8));
+var dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(3,4,5);S.add(dl);
+var rim=new THREE.PointLight(0x38bdf8,1.6,20);rim.position.set(-4,2,-3);S.add(rim);
+var rim2=new THREE.PointLight(0xf472b6,1,20);rim2.position.set(4,-2,-2);S.add(rim2);
+function M(c,r){return new THREE.MeshPhysicalMaterial({color:c,roughness:r||.5,clearcoat:.5,clearcoatRoughness:.3,side:THREE.DoubleSide})}
+function mesh(g,m,p,s){var x=new THREE.Mesh(g,m);if(p)x.position.set(p[0],p[1],p[2]);if(s)x.scale.set(s[0],s[1],s[2]);return x}
+function bumpy(g,a,f,a2,f2){var p=g.attributes.position,v=new THREE.Vector3();for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var k=1+a*Math.sin(v.x*f)*Math.sin(v.y*f+1)*Math.sin(v.z*f+2)+(a2||0)*Math.sin(v.x*(f2||20)+v.z*3)*Math.sin(v.y*(f2||20));p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();return g}
+function tube(pts,r,c,seg,closed){return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed||false),seg||100,r,14),M(c,.5))}
+var W={};
+(function(){var g=new THREE.Group(),m=M(0xf3a6bb,.7);
+ [-1,1].forEach(function(s){g.add(mesh(bumpy(new THREE.SphereGeometry(1,96,96),.07,9,.035,18),m,[s*.53,.15,0],[.62,.85,1.1]))});
+ g.add(mesh(new THREE.BoxGeometry(.04,.5,1.6),M(0xc2708a),[0,.2,0]));
+ g.add(mesh(bumpy(new THREE.SphereGeometry(1,48,48),.06,14,.04,24),M(0xd98aa4,.7),[0,-.62,-.75],[.6,.35,.4]));
+ g.add(mesh(new THREE.CylinderGeometry(.14,.1,.75,24),M(0xe9b9ac),[0,-.92,-.2]));
+ W.otak=g})();
+(function(){var g=new THREE.Group(),m=M(0xea8fa0,.65),a=M(0xa7bdd2,.35);
+ [-1,1].forEach(function(s){var l=mesh(bumpy(new THREE.SphereGeometry(1,64,64),.05,6,.02,14),m,[s*.74,-.2,0],[.6,1.05,.52]);l.rotation.z=-s*.08;g.add(l);
+  var b=mesh(new THREE.CylinderGeometry(.06,.05,.95,14),a,[s*.34,.32,0]);b.rotation.z=s*.85;g.add(b);
+  for(var i=0;i<3;i++){var br=mesh(new THREE.CylinderGeometry(.03,.025,.6,10),a,[s*(.55+i*.12),-.1-i*.3,0]);br.rotation.z=-s*(.5+i*.25);g.add(br)}});
+ g.add(mesh(new THREE.CylinderGeometry(.11,.11,1.3,18),a,[0,.9,0]));
+ for(var i=0;i<6;i++){var tr=mesh(new THREE.TorusGeometry(.12,.015,6,20),M(0x7f98b0),[0,.4+i*.19,0]);tr.rotation.x=Math.PI/2;g.add(tr)}
+ W.paru=g})();
+(function(){var g=new THREE.Group(),geo=new THREE.SphereGeometry(1,64,64),p=geo.attributes.position,v=new THREE.Vector3();
+ for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var t=(v.x+1)/2;p.setXYZ(i,v.x,v.y*(1-.6*t),v.z*(1-.2*t))}geo.computeVertexNormals();
+ var L=mesh(geo,M(0x8f3b2b,.35),[0,.1,0],[1.5,.85,.9]);L.rotation.z=.15;g.add(L);
+ g.add(mesh(new THREE.SphereGeometry(.25,32,32),M(0x4f9a3f,.4),[.1,-.52,.55],[.8,1.6,.8]));
+ g.add(tube([new THREE.Vector3(.1,-.4,.5),new THREE.Vector3(.0,-.2,.55),new THREE.Vector3(-.1,0,.45)],.04,0x4f9a3f,20));
+ W.hati=g})();
+(function(){var g=new THREE.Group(),pts=[];
+ for(var i=0;i<6;i++){var y=.62-i*.25,d=i%2?-1:1;for(var j=0;j<=8;j++){var x=-.6+1.2*(d>0?j/8:1-j/8);pts.push(new THREE.Vector3(x,y+(j%2?.08:-.08),Math.sin(j+i)*.1))}}
+ g.add(tube(pts,.075,0xf3a37c,600));
+ var big=[[-.95,-.85],[-.95,.85],[.95,.85],[.95,-.85],[.45,-.85]].map(function(q){return new THREE.Vector3(q[0],q[1],0)});
+ var bg=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(big,false,"catmullrom",.15),240,.17,16),M(0xc4604a,.6));g.add(bg);
+ for(var k=0;k<14;k++){var h=mesh(new THREE.TorusGeometry(.17,.03,8,18),M(0xa84c3a),[-.95,-.85+k*.12,0]);h.rotation.y=Math.PI/2;g.add(h)}
+ W.usus=g})();
+function V(a){return new THREE.Vector3(a[0],a[1],a[2])}
+var xr=false;
+(function(){var g=new THREE.Group(),geo=new THREE.SphereGeometry(1,64,64),p=geo.attributes.position,v=new THREE.Vector3();
+ for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var t=(1-v.y)/2,y=v.y>0?v.y-.22*Math.exp(-v.x*v.x*9)*v.y:v.y;p.setXYZ(i,v.x*(1-.5*t),y*1.05,v.z*(1-.15*t))}geo.computeVertexNormals();
+ var h=mesh(geo,M(0xc2272d,.4),[0,-.1,0],[.9,.95,.8]);h.rotation.z=.25;g.add(h);
+ g.add(tube([[0,.75,0],[0,1.25,0],[.3,1.55,0],[.75,1.35,0],[.85,.85,0]].map(V),.14,0xd13a3a,60));
+ g.add(tube([[-.3,.7,.35],[-.5,1.2,.25],[-.95,1.3,.15]].map(V),.1,0x3b6fd4,40));
+ g.add(tube([[.5,.8,-.2],[.55,1.2,-.2],[.5,1.6,-.2]].map(V),.11,0x3b6fd4,30));
+ W.jantung=g})();
+(function(){var g=new THREE.Group();
+ [-1,1].forEach(function(s){var geo=new THREE.SphereGeometry(1,48,48),p=geo.attributes.position,v=new THREE.Vector3();
+  for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var x=(v.x<0?v.x*(1-.4*Math.exp(-v.y*v.y*8)):v.x)+.45*v.y*v.y;p.setXYZ(i,x,v.y,v.z)}geo.computeVertexNormals();
+  g.add(mesh(geo,M(0xa8433b,.45),[s*.85,.25,0],[.5*s,.85,.4]));
+  g.add(tube([[s*.6,-.1,0],[s*.55,-.6,.05],[s*.3,-1.2,.1]].map(V),.04,0xe8c95c,40));
+  g.add(tube([[s*.55,.3,0],[s*.3,.4,-.05],[s*.12,.35,-.1]].map(V),.05,0xc23b3b,20));
+  g.add(tube([[s*.55,.15,0],[s*.3,.1,-.05],[s*.12,.1,-.1]].map(V),.05,0x3b6fd4,20))});
+ g.add(mesh(new THREE.CylinderGeometry(.09,.09,2.6,16),M(0xc23b3b),[-.1,0,-.1]));
+ g.add(mesh(new THREE.CylinderGeometry(.09,.09,2.6,16),M(0x3b6fd4),[.12,0,-.1]));
+ W.ginjal=g})();
+(function(){var g=new THREE.Group(),m=M(0xe58b7f,.5);
+ var b=mesh(bumpy(new THREE.SphereGeometry(1,64,64),.03,8),m,[.15,.1,0],[.75,.95,.6]);b.rotation.z=-.3;g.add(b);
+ g.add(mesh(bumpy(new THREE.SphereGeometry(1,48,48),.03,8),m,[-.35,-.7,0],[.6,.42,.45]));
+ g.add(tube([[.5,1.5,0],[.45,1.05,0],[.3,.8,0]].map(V),.1,0xeaa8a0,40));
+ g.add(tube([[-.75,-.7,0],[-1.05,-.55,0],[-1.2,-.1,0],[-.9,.2,0]].map(V),.1,0xf0a050,60));
+ W.lambung=g})();
+function applyX(){W[cur].traverse(function(o){if(o.material){o.material.transparent=xr;o.material.opacity=xr?.45:1;o.material.depthWrite=!xr}})}
+function toggleX(){xr=!xr;applyX();$("xr").textContent=xr?"◑ Solid":"◐ Tembus"}
+var holder=new THREE.Group();S.add(holder);
+var ring=mesh(new THREE.RingGeometry(1.4,1.48,72),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.6,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-1.4;S.add(ring);
+var disc=mesh(new THREE.CircleGeometry(1.4,48),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.1}));disc.rotation.x=-Math.PI/2;disc.position.y=-1.41;S.add(disc);
+var pa=new Float32Array(450);for(var i=0;i<450;i++)pa[i]=(Math.random()-.5)*12;
+var pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(pa,3));
+var pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x7dd3fc,size:.04,transparent:true,opacity:.7}));S.add(pts);
+var cur=null,tScale=1,rotY=0,rotX=0,auto=true,running=false;
+function show(k){if(cur)holder.remove(W[cur]);cur=k;holder.add(W[k]);var d=D[k];
+ $("t").textContent=d.e+" "+d.n;$("d").textContent=d.d;$("f").textContent=d.f;$("h").textContent="🛡️ Cara menjaga: "+H[k];
+ $("parts").innerHTML=d.p.map(function(x){return"<span>"+x+"</span>"}).join("");
+ [].forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.dataset.k===k)});
+ holder.scale.setScalar(.01);rotX=0;tScale=1;applyX();seen[k]=1;curTab=0;renderTab()}
+var ptrs={},lastD=0,cv=$("c");
+cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]=e;auto=false;$("hint").hidden=true});
+cv.addEventListener("pointermove",function(e){var o=ptrs[e.pointerId];if(!o)return;var ids=Object.keys(ptrs);
+ if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];if(e.pointerId==ids[0])a=e;else b=e;var d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(lastD)tScale=Math.min(2.5,Math.max(.4,tScale*d/lastD));lastD=d}
+ else{rotY+=(e.clientX-o.clientX)*.01;rotX=Math.max(-1.2,Math.min(1.2,rotX+(e.clientY-o.clientY)*.01))}ptrs[e.pointerId]=e});
+function up(e){delete ptrs[e.pointerId];lastD=0}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",function(e){e.preventDefault();tScale=Math.min(2.5,Math.max(.4,tScale*(e.deltaY<0?1.08:.92)))},{passive:false});
+/* kamera */
+var vid=$("video"),cb=$("cam"),stream=null;
+function stopCam(){if(stream){stream.getTracks().forEach(function(x){x.stop()});stream=null}vid.hidden=true;cb.textContent="📷 Kamera"}
+cb.onclick=function(){if(stream){stopCam();return}
+ try{navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){stream=s;vid.srcObject=s;vid.play();vid.hidden=false;cb.textContent="❌ Matikan"}).catch(function(){cb.textContent="Kamera ditolak"})}catch(e){cb.textContent="Kamera tidak ada"}};
+function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);CAM.aspect=w/h;CAM.position.z=w/h<.8?8.2:6.2;CAM.updateProjectionMatrix()}
+addEventListener("resize",resize);
+function go(n){upd();["home","view","quiz"].forEach(function(s){$(s).hidden=s!==n});running=n==="view";$("c").hidden=!running;if(!running)stopCam();else{resize();auto=true;$("hint").hidden=false}}
+var clock=new THREE.Clock();
+(function loop(){requestAnimationFrame(loop);if(!running)return;var dt=clock.getDelta(),t=clock.elapsedTime;
+ if(auto)rotY+=dt*.6;holder.rotation.y=rotY;holder.rotation.x=rotX;
+ var s=holder.scale.x;holder.scale.setScalar(s+(tScale-s)*.12);
+ holder.position.y=.35+Math.sin(t*1.5)*.07;
+ if(cur==="jantung")W.jantung.scale.setScalar(1+.08*Math.pow(Math.max(0,Math.sin(t*6)),4));
+ if(cur==="paru"){var br=Math.sin(t*1.6);W.paru.scale.set(1+.05*br,1+.03*br,1+.05*br)}
+ ring.rotation.z=t*.5;ring.material.opacity=.45+.2*Math.sin(t*2);pts.rotation.y=t*.03;pts.rotation.x=t*.01;
+ R.render(S,CAM)})();
+
+/* ---------- QUIZ ---------- */
+var Q=[
+["Bagian otak yang mengatur keseimbangan dan koordinasi gerak adalah…",["Otak kecil (cerebellum)","Otak besar","Batang otak","Kelenjar hipofisis"],0,"Otak kecil menjaga keseimbangan dan menghaluskan gerakan tubuh."],
+["Kira-kira berapa berat otak orang dewasa?",["0,2 kg","1,4 kg","3 kg","5 kg"],1,"Otak dewasa beratnya sekitar 1,4 kg."],
+["Pertukaran oksigen dan karbon dioksida terjadi di…",["Trakea","Bronkus","Alveolus","Laring"],2,"Alveolus adalah kantong udara kecil tempat gas berpindah antara udara dan darah."],
+["Berapa jumlah paru-paru manusia?",["1","2","3","4"],1,"Manusia punya dua paru-paru, kiri dan kanan. Paru kanan sedikit lebih besar."],
+["Organ dalam terbesar pada tubuh manusia adalah…",["Lambung","Ginjal","Limpa","Hati"],3,"Hati adalah organ dalam terbesar, beratnya sekitar 1,5 kg."],
+["Cairan empedu untuk mencerna lemak dibuat oleh…",["Hati","Lambung","Pankreas","Usus besar"],0,"Empedu dibuat oleh hati dan disimpan di kantong empedu."],
+["Apa kemampuan istimewa hati?",["Menghasilkan oksigen","Dapat tumbuh kembali sebagian","Menyimpan memori","Memompa darah"],1,"Hati mampu beregenerasi setelah sebagian diangkat."],
+["Penyerapan nutrisi dari makanan terutama terjadi di…",["Usus halus","Usus besar","Kerongkongan","Paru-paru"],0,"Dinding usus halus punya banyak jonjot (vili) yang memperluas area penyerapan."],
+["Kira-kira berapa panjang usus halus orang dewasa?",["50 cm","1 meter","6–7 meter","20 meter"],2,"Usus halus sangat panjang agar penyerapan nutrisi maksimal."],
+["Fungsi utama usus besar adalah…",["Membuat empedu","Menyerap air dan membentuk feses","Pertukaran gas","Mengatur emosi"],1,"Usus besar menyerap air dan mineral dari sisa makanan."],
+["Berapa jumlah ruang pada jantung manusia?",["4","2","3","6"],0,"Jantung punya dua serambi (atrium) dan dua bilik (ventrikel)."],
+["Pembuluh darah terbesar yang keluar dari jantung adalah…",["Aorta","Vena cava","Kapiler","Arteri paru"],0,"Aorta membawa darah kaya oksigen ke seluruh tubuh."],
+["Detak jantung dewasa saat istirahat rata-rata…",["60–100 kali per menit","20–30 kali per menit","150–200 kali per menit","300 kali per menit"],0,"Detak istirahat normal dewasa sekitar 60–100 kali per menit."],
+["Fungsi utama ginjal adalah…",["Menyaring darah dan membentuk urin","Membuat empedu","Menyerap nutrisi","Memompa darah"],0,"Ginjal membuang limbah dan kelebihan cairan lewat urin."],
+["Saluran yang membawa urin dari ginjal ke kandung kemih adalah…",["Ureter","Trakea","Kerongkongan","Aorta"],0,"Ureter menyalurkan urin dari ginjal menuju kandung kemih."],
+["Asam yang dihasilkan lambung untuk membantu pencernaan adalah…",["Asam klorida (HCl)","Asam sitrat","Asam laktat","Asam folat"],0,"Asam lambung membunuh kuman dan mengaktifkan enzim pencernaan."],
+["Saluran yang menghubungkan mulut dengan lambung adalah…",["Kerongkongan (esofagus)","Trakea","Usus halus","Ureter"],0,"Kerongkongan mendorong makanan ke lambung lewat gerakan peristaltik."],
+["Makanan yang telah diaduk di lambung berubah menjadi bubur cair bernama…",["Kimus","Empedu","Urin","Plasma"],0,"Kimus kemudian dikirim ke usus halus."]];
+var qs=[],qi=0,sc=0,locked=false;
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function startQuiz(){qs=shuf(Q.map(function(x){return{q:x[0],o:shuf(x[1].map(function(t,i){return{t:t,ok:i===x[2]}})),e:x[3]}})).slice(0,10);qi=0;sc=0;go("quiz");drawQ()}
+function drawQ(){locked=false;var q=qs[qi];
+ $("qbox").innerHTML='<div class="meta"><span>Soal '+(qi+1)+' / '+qs.length+'</span><span>Skor: '+sc+'</span></div><div class="bar"><i style="width:'+(qi/qs.length*100)+'%"></i></div><div class="q">'+q.q+'</div>'+
+ q.o.map(function(o,i){return'<button class="opt" onclick="ans('+i+')">'+o.t+'</button>'}).join("")+'<div id="fb" class="fb"></div><div id="nx"></div>'}
+function ans(i){if(locked)return;locked=true;var q=qs[qi],bs=document.querySelectorAll(".opt");
+ bs.forEach(function(b,k){if(q.o[k].ok)b.classList.add("ok");else if(k===i)b.classList.add("no")});
+ var ok=q.o[i].ok;if(ok)sc++;
+ $("fb").innerHTML=(ok?"✅ <b>Benar!</b> ":"❌ <b>Kurang tepat.</b> ")+q.e;
+ $("nx").innerHTML='<button class="go" onclick="nextQ()">'+(qi+1<qs.length?"Lanjut →":"Lihat hasil")+'</button>'}
+function nextQ(){qi++;if(qi<qs.length)drawQ();else result()}
+function result(){var best=sc;try{best=Math.max(sc,+localStorage.getItem("bestOrgan")||0);localStorage.setItem("bestOrgan",best)}catch(e){}var p=sc/qs.length,m=p>=.9?["🏆","Luar biasa! Kamu ahli anatomi."]:p>=.7?["🎉","Bagus sekali! Pengetahuanmu sudah kuat."]:p>=.5?["👍","Lumayan! Pelajari lagi organnya di mode 3D."]:["📚","Ayo belajar lagi lewat tampilan organ, lalu coba ulang."];
+ $("qbox").innerHTML='<div class="big">'+m[0]+'</div><div class="sc">'+sc+' / '+qs.length+'</div><div class="meta" style="justify-content:center">Skor terbaik: '+best+'</div><p style="text-align:center" class="fb">'+m[1]+'</p><div style="text-align:center"><button class="go" onclick="startQuiz()">Ulangi Quiz</button><button class="go alt" onclick="go(\'home\')">Ke Home</button></div>'}
+show("otak");seen={};upd();
+</script>
+</body>
+</html>
