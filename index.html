@@ -1,79 +1,53 @@
 <!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="utf-8">
+<html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AR Organ Manusia</title>
+<title>AR Organ Manusia</title><meta name="theme-color" content="#0b1120"><meta name="description" content="AR organ manusia berbasis marker: otak, paru-paru, jantung, hati, ginjal, lambung, dan usus."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
 <style>
-:root{--panel:rgba(255,255,255,.94);--text:#0f172a;--muted:#475569;--chip:#e2e8f0;--acc:#f43f5e;--ok:#16a34a;--no:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:rgba(15,23,42,.92);--text:#f1f5f9;--muted:#94a3b8;--chip:#1e293b}}
-:root[data-theme="dark"]{--panel:rgba(15,23,42,.92);--text:#f1f5f9;--muted:#94a3b8;--chip:#1e293b}
-*{box-sizing:border-box}[hidden]{display:none!important}
-html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at 50% 30%,#312e5a,#0b1120 70%)}
-#video,#c{position:absolute;inset:0;width:100%;height:100%}
-#video{object-fit:cover}#c{touch-action:none}
-.screen{position:absolute;inset:0;z-index:2;overflow-y:auto;color:#fff}
-button{font:inherit;cursor:pointer;border:0}
-#home{padding:28px 18px 24px;text-align:center}
-#home h1{font-size:28px;margin:8px 0 4px}#home p.s{margin:0 auto 22px;color:#cbd5e1;max-width:420px;font-size:14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:0 auto 16px}
-.oc{border-radius:20px;padding:20px 12px;color:#fff;background:linear-gradient(145deg,var(--a),var(--b));box-shadow:0 10px 24px #0006;transition:transform .15s}
-.oc:active{transform:scale(.96)}.oc:last-child{grid-column:1/-1}.oc i{display:block;font-style:normal;font-size:46px;margin-bottom:6px}
-.oc b{display:block;font-size:17px}.oc span{font-size:12px;opacity:.9}
-.qb{display:block;width:100%;max-width:520px;margin:0 auto;padding:16px;border-radius:18px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#7c3aed,#06b6d4)}
-.top{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;z-index:3}
-.pill{background:#ffffff26;color:#fff;border-radius:999px;padding:9px 15px;font-size:13px;backdrop-filter:blur(6px)}
-#cam{background:var(--acc)}
-#hint{position:absolute;top:62px;left:0;right:0;text-align:center;font-size:12px;color:#e2e8f0;z-index:3;pointer-events:none}
-#view{pointer-events:none;overflow:hidden}
-#sheet{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:auto}
-.panel{background:var(--panel);color:var(--text);border-radius:18px;padding:14px 16px;backdrop-filter:blur(10px);max-width:640px;margin:0 auto 10px;box-shadow:0 8px 30px #0006}
-#info{max-height:40vh;overflow:auto}#info h2{margin:0 0 4px;font-size:19px}#info p{margin:0 0 8px;font-size:14px;line-height:1.5}
-#parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-#parts span{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px}
-#info small{color:var(--muted);font-size:12px;line-height:1.4;display:block}
-#tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-#tabs button{background:var(--chip);color:var(--text);border-radius:999px;padding:9px 15px;font-size:14px}
-#tabs button.on{background:var(--acc);color:#fff}
-#quiz{padding:70px 14px 24px}
-#quiz .panel{margin-top:0}
-.bar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#06b6d4);transition:width .3s}
-.meta{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
-.q{font-size:18px;font-weight:700;margin:4px 0 14px;line-height:1.4}
-.opt{display:block;width:100%;text-align:left;background:var(--chip);color:var(--text);border-radius:14px;padding:13px 14px;margin-bottom:9px;font-size:15px;border:2px solid transparent}
-.opt.ok{background:#16a34a22;border-color:var(--ok)}.opt.no{background:#dc262622;border-color:var(--no)}
-.fb{font-size:14px;line-height:1.5;margin:6px 0 12px}
-.go{background:var(--acc);color:#fff;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:600;margin-right:8px}
-.go.alt{background:var(--chip);color:var(--text)}
-.big{font-size:56px;text-align:center}.sc{font-size:32px;font-weight:800;text-align:center;margin:4px 0}
-#d,#parts,#f,#h{display:none}#info{max-height:46vh;padding-top:8px}#hd{width:42px;height:5px;border-radius:9px;background:var(--muted);opacity:.5;margin:0 auto 8px;cursor:pointer}#info.min #tabc,#info.min #seg{display:none}#seg{display:flex;gap:6px;margin:8px 0 10px;background:var(--chip);border-radius:12px;padding:4px}#seg button{flex:1;background:none;color:var(--muted);border-radius:9px;padding:7px 2px;font-size:13px}#seg button.on{background:var(--acc);color:#fff;font-weight:600}#tabc p{margin:0 0 8px;font-size:14px;line-height:1.55}#tabc .lk{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:13px}#tabc small{color:var(--muted);font-size:12.5px;line-height:1.45;display:block}.it{padding:8px 0;border-bottom:1px solid var(--chip)}.it:last-child{border:0}.it b{display:block;font-size:14px;margin-bottom:2px}.it span{font-size:13.5px;line-height:1.5;color:var(--muted)}.nav{position:absolute;top:40%;width:42px;height:42px;border-radius:50%;background:#ffffff26;color:#fff;font-size:26px;line-height:1;backdrop-filter:blur(6px);pointer-events:auto;z-index:3}.nav.l{left:10px}.nav.r{right:10px}#tabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}#tabs button{flex:0 0 auto}#prog{display:inline-block;background:#ffffff1f;border-radius:999px;padding:6px 14px;font-size:13px;color:#e2e8f0;margin:-10px 0 20px}.oc{position:relative}.oc em{display:block;font-style:normal;font-size:11px;opacity:.8;margin-top:4px}.oc.seen::after{content:'\2713';position:absolute;top:8px;right:10px;background:#fff;color:#16a34a;width:22px;height:22px;border-radius:50%;font-size:14px;line-height:22px;font-weight:700}</style>
-</head>
-<body>
-<video id="video" playsinline muted hidden></video>
-<canvas id="c" hidden></canvas>
-
-<section id="home" class="screen">
-  <div style="font-size:54px">❤️</div>
-  <h1>AR Organ Manusia</h1>
-  <p class="s">Pilih organ untuk dilihat dalam 3D atau mode kamera, lalu uji pemahamanmu lewat quiz.</p><div id="prog"></div>
-  <div class="grid" id="grid"></div>
-  <button class="qb" onclick="startQuiz()">📝 Mulai Quiz (10 soal acak dari 18)</button>
-</section>
-
-<section id="view" class="screen" hidden>
-  <div class="top" style="pointer-events:auto"><button class="pill" onclick="go('home')">← Home</button><button class="pill" id="xr" onclick="toggleX()">◐ Tembus</button><button class="pill" id="cam">📷 Kamera</button></div>
-  <button class="nav l" onclick="nav(-1)">‹</button><button class="nav r" onclick="nav(1)">›</button><div id="hint">Geser untuk memutar · cubit atau scroll untuk zoom</div>
-  <div id="sheet">
-    <div id="info" class="panel"><div id="hd" onclick="this.parentNode.classList.toggle('min')"></div><h2 id="t"></h2><p id="d"></p><div id="parts"></div><small id="f"></small><small id="h" style="margin-top:5px"></small><div id="seg"></div><div id="tabc"></div></div>
-    <div id="tabs"></div>
-  </div>
-</section>
-
-<section id="quiz" class="screen" hidden><div class="top"><button class="pill" onclick="go('home')">← Home</button></div><div class="panel" id="qbox"></div></section>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+:root{--acc:#f43f5e;--panel:rgba(15,23,42,.93);--text:#f1f5f9;--muted:#94a3b8;--chip:#1e293b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ui{position:fixed;inset:0;z-index:50;pointer-events:none;color:#fff}
+#ui button,#ui a,#card,#chips{pointer-events:auto}
+#top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 18px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000b,#0000);font-size:16px}
+.pill{background:#ffffff2b;color:#fff;border:0;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;text-decoration:none;margin-left:6px;backdrop-filter:blur(6px)}
+#side{position:absolute;right:10px;top:42%;display:flex;flex-direction:column;gap:8px}
+.rb{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff2b;color:#fff;font-size:20px;backdrop-filter:blur(6px)}
+#scan{position:absolute;top:26%;left:0;right:0;text-align:center}
+#scan span{background:#000a;border-radius:999px;padding:10px 18px;font-size:14px}
+#load{position:absolute;inset:0;background:#0b1120;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:18px;gap:6px}
+#load small{color:var(--muted);font-size:13px}
+#sheet{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#card{background:var(--panel);color:var(--text);border-radius:18px;padding:8px 16px 12px;max-width:640px;margin:0 auto 8px;max-height:44vh;overflow:auto;backdrop-filter:blur(10px)}
+#hd{width:42px;height:5px;border-radius:9px;background:var(--muted);opacity:.5;margin:0 auto 8px;cursor:pointer}
+#card h2{margin:0;font-size:19px}#card.min #seg,#card.min #tabc{display:none}
+#seg{display:flex;gap:6px;margin:8px 0 10px;background:var(--chip);border-radius:12px;padding:4px}
+#seg button{flex:1;background:none;color:var(--muted);border:0;border-radius:9px;padding:7px 2px;font-size:13px}
+#seg button.on{background:var(--acc);color:#fff;font-weight:600}
+#tabc p{margin:0 0 8px;font-size:14px;line-height:1.55}#tabc .lk{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:13px}
+#tabc small{color:var(--muted);font-size:12.5px;line-height:1.45;display:block}
+.it{padding:8px 0;border-bottom:1px solid var(--chip)}.it:last-child{border:0}.it b{display:block;font-size:14px;margin-bottom:2px}.it span{font-size:13.5px;line-height:1.5;color:var(--muted)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+#chips button{flex:0 0 auto;background:var(--chip);color:var(--text);border:0;border-radius:999px;padding:9px 15px;font-size:14px}
+#chips button.on{background:var(--acc);color:#fff}
+#scan{top:30%!important}
+#modes{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:center}
+#modes div{display:flex;background:#0009;border-radius:999px;padding:3px;pointer-events:auto}
+#modes button{border:0;background:none;color:#cbd5e1;padding:7px 14px;border-radius:999px;font-size:13px}
+#modes button.on{background:var(--acc);color:#fff;font-weight:600}
+#tools{position:absolute;top:calc(104px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:7px;justify-content:center}
+.tb{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff2b;color:#fff;font-size:17px;backdrop-filter:blur(6px);pointer-events:auto}
+#tip{position:absolute;top:calc(158px + env(safe-area-inset-top,0px));left:12px;right:12px;text-align:center;display:none}
+#tip div{display:inline-block;background:#000c;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.6;pointer-events:auto}
+#touch{position:fixed;inset:0;z-index:40;touch-action:none}
+.modal{position:absolute;inset:0;background:#0b1120f5;display:none;overflow:auto;pointer-events:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 28px}
+.modal.open{display:block}.mbox{max-width:560px;margin:0 auto}.mbox li{margin-bottom:8px;line-height:1.5;font-size:14.5px}
+.opt{display:block;width:100%;text-align:left;background:#1e293b;color:#f1f5f9;border:2px solid transparent;border-radius:14px;padding:13px 14px;margin-bottom:9px;font-size:15px}
+.opt.ok{background:#16a34a33;border-color:#16a34a}.opt.no{background:#dc262633;border-color:#dc2626}
+.bar{height:8px;background:#1e293b;border-radius:9px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#06b6d4)}
+.qm{display:flex;justify-content:space-between;color:#94a3b8;font-size:13px}#fb{font-size:14px;line-height:1.5;margin:6px 0 12px}.mbox h3{font-size:18px;line-height:1.4}
+</style>
 <script>
-var $=function(i){return document.getElementById(i)};
 var ORDER=["otak","paru","hati","usus"];
 var D={
  otak:{n:"Otak",e:"🧠",a:"#ec4899",b:"#7c3aed",tag:"Pusat kendali tubuh",d:"Otak adalah pusat kendali tubuh. Ia mengatur pikiran, ingatan, emosi, gerakan, dan fungsi vital seperti pernapasan dan detak jantung.",p:["Otak besar","Otak kecil","Batang otak"],f:"💡 Beratnya sekitar 1,4 kg dan memakai kira-kira 20% energi tubuh."},
@@ -95,26 +69,7 @@ hati:{s:'Sistem pencernaan',l:'Di perut kanan atas, tepat di bawah diafragma.',f
 ginjal:{s:'Sistem ekskresi',l:'Di belakang rongga perut, di kedua sisi tulang belakang bagian pinggang.',f:[['Menyaring darah','Nefron menyaring limbah dan kelebihan cairan menjadi urin.'],['Menjaga cairan dan garam','Mengatur keseimbangan air, natrium, dan kalium.'],['Mengatur tekanan darah','Menghasilkan hormon renin yang memengaruhi tekanan darah.'],['Mendukung darah dan tulang','Menghasilkan eritropoietin dan mengaktifkan vitamin D.']],p:[['Ginjal kiri dan kanan','Berbentuk kacang; masing-masing berisi sekitar satu juta nefron.'],['Ureter (kuning)','Saluran yang mengalirkan urin dari ginjal ke kandung kemih.']],g:'Batu ginjal, infeksi saluran kemih, dan penyakit ginjal kronis.'},
 lambung:{s:'Sistem pencernaan',l:'Di perut kiri atas, di bawah diafragma, antara kerongkongan dan usus halus.',f:[['Mengaduk makanan','Dinding otot meremas makanan menjadi bubur cair (kimus).'],['Mencerna protein','Asam klorida dan enzim pepsin memecah protein.'],['Membunuh kuman','Keasaman tinggi membantu membasmi mikroba pada makanan.'],['Mengatur pengosongan','Katup pilorus melepas kimus sedikit demi sedikit ke usus halus.']],p:[['Kerongkongan','Saluran otot yang mendorong makanan ke lambung.'],['Badan lambung','Bagian utama yang mengaduk dan menampung makanan.'],['Duodenum (oranye)','Bagian pertama usus halus yang menerima kimus dari lambung.']],g:'Gastritis, tukak lambung, dan refluks asam (GERD).'},
 usus:{s:'Sistem pencernaan',l:'Memenuhi rongga perut; usus halus di tengah, usus besar membingkainya.',f:[['Menyerap nutrisi','Jonjot (vili) usus halus menyerap gula, asam amino, lemak, dan vitamin.'],['Menyerap air','Usus besar menyerap air dan mineral dari sisa makanan.'],['Membentuk feses','Sisa makanan dipadatkan lalu dikeluarkan lewat rektum.'],['Menjaga imunitas','Sebagian besar jaringan imun dan mikrobiota usus berada di sini.']],p:[['Usus halus (oranye)','Terdiri atas duodenum, jejunum, dan ileum; tempat utama penyerapan.'],['Usus besar (merah bata)','Kolon dengan sekat (haustra); menyerap air dan membentuk feses.']],g:'Diare, sembelit, radang usus, dan apendisitis.'}};
-function upd(){var c=0;[].forEach.call($('grid').children,function(b,i){var s=!!seen[ORDER[i]];b.classList.toggle('seen',s);if(s)c++});$('prog').textContent='Dipelajari: '+c+' / '+ORDER.length+' organ'}
-function nav(s){show(ORDER[(ORDER.indexOf(cur)+s+ORDER.length)%ORDER.length])}
-function renderTab(){var k=cur,d=D[k],x=X[k],h='';
-if(curTab===0)h='<small style=color:var(--acc);font-weight:600>'+x.s.toUpperCase()+'</small><p>'+d.d+'</p><p class=lk>📍 '+x.l+'</p><small>'+d.f+'</small>';
-else if(curTab===1)h=x.f.map(function(a,i){return'<div class=it><b>'+(i+1)+'. '+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
-else if(curTab===2)h=x.p.map(function(a){return'<div class=it><b>'+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
-else h='<div class=it><b>⚠️ Gangguan umum</b><span>'+x.g+'</span></div><div class=it><b>🛡️ Cara menjaga</b><span>'+H[k]+'</span></div>';
-$('tabc').innerHTML=h;[].forEach.call($('seg').children,function(b,i){b.classList.toggle('on',i===curTab)})}
-TN.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){curTab=i;renderTab()};$('seg').appendChild(b)});
-ORDER.forEach(function(k){var d=D[k],b=document.createElement("button");b.className="oc";b.style.setProperty("--a",d.a);b.style.setProperty("--b",d.b);
- b.innerHTML="<i>"+d.e+"</i><b>"+d.n+"</b><span>"+X[k].s+"</span><em>"+d.tag+"</em>";b.onclick=function(){go("view");show(k)};$("grid").appendChild(b);
- var t=document.createElement("button");t.textContent=d.e+" "+d.n;t.dataset.k=k;t.onclick=function(){show(k)};$("tabs").appendChild(t)});
 
-/* ---------- 3D ---------- */
-var R=new THREE.WebGLRenderer({canvas:$("c"),alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
-var S=new THREE.Scene(),CAM=new THREE.PerspectiveCamera(45,1,.1,100);CAM.position.set(0,.3,6.2);
-S.add(new THREE.HemisphereLight(0xffffff,0x6b3a5a,.8));
-var dl=new THREE.DirectionalLight(0xffffff,1);dl.position.set(3,4,5);S.add(dl);
-var rim=new THREE.PointLight(0x38bdf8,1.6,20);rim.position.set(-4,2,-3);S.add(rim);
-var rim2=new THREE.PointLight(0xf472b6,1,20);rim2.position.set(4,-2,-2);S.add(rim2);
 function M(c,r){return new THREE.MeshPhysicalMaterial({color:c,roughness:r||.5,clearcoat:.5,clearcoatRoughness:.3,side:THREE.DoubleSide})}
 function mesh(g,m,p,s){var x=new THREE.Mesh(g,m);if(p)x.position.set(p[0],p[1],p[2]);if(s)x.scale.set(s[0],s[1],s[2]);return x}
 function bumpy(g,a,f,a2,f2){var p=g.attributes.position,v=new THREE.Vector3();for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var k=1+a*Math.sin(v.x*f)*Math.sin(v.y*f+1)*Math.sin(v.z*f+2)+(a2||0)*Math.sin(v.x*(f2||20)+v.z*3)*Math.sin(v.y*(f2||20));p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();return g}
@@ -171,47 +126,58 @@ var xr=false;
  g.add(tube([[.5,1.5,0],[.45,1.05,0],[.3,.8,0]].map(V),.1,0xeaa8a0,40));
  g.add(tube([[-.75,-.7,0],[-1.05,-.55,0],[-1.2,-.1,0],[-.9,.2,0]].map(V),.1,0xf0a050,60));
  W.lambung=g})();
-function applyX(){W[cur].traverse(function(o){if(o.material){o.material.transparent=xr;o.material.opacity=xr?.45:1;o.material.depthWrite=!xr}})}
-function toggleX(){xr=!xr;applyX();$("xr").textContent=xr?"◑ Solid":"◐ Tembus"}
-var holder=new THREE.Group();S.add(holder);
-var ring=mesh(new THREE.RingGeometry(1.4,1.48,72),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.6,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=-1.4;S.add(ring);
-var disc=mesh(new THREE.CircleGeometry(1.4,48),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.1}));disc.rotation.x=-Math.PI/2;disc.position.y=-1.41;S.add(disc);
-var pa=new Float32Array(450);for(var i=0;i<450;i++)pa[i]=(Math.random()-.5)*12;
-var pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(pa,3));
-var pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0x7dd3fc,size:.04,transparent:true,opacity:.7}));S.add(pts);
-var cur=null,tScale=1,rotY=0,rotX=0,auto=true,running=false;
-function show(k){if(cur)holder.remove(W[cur]);cur=k;holder.add(W[k]);var d=D[k];
- $("t").textContent=d.e+" "+d.n;$("d").textContent=d.d;$("f").textContent=d.f;$("h").textContent="🛡️ Cara menjaga: "+H[k];
- $("parts").innerHTML=d.p.map(function(x){return"<span>"+x+"</span>"}).join("");
- [].forEach.call($("tabs").children,function(b){b.classList.toggle("on",b.dataset.k===k)});
- holder.scale.setScalar(.01);rotX=0;tScale=1;applyX();seen[k]=1;curTab=0;renderTab()}
-var ptrs={},lastD=0,cv=$("c");
-cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]=e;auto=false;$("hint").hidden=true});
-cv.addEventListener("pointermove",function(e){var o=ptrs[e.pointerId];if(!o)return;var ids=Object.keys(ptrs);
- if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]];if(e.pointerId==ids[0])a=e;else b=e;var d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(lastD)tScale=Math.min(2.5,Math.max(.4,tScale*d/lastD));lastD=d}
- else{rotY+=(e.clientX-o.clientX)*.01;rotX=Math.max(-1.2,Math.min(1.2,rotX+(e.clientY-o.clientY)*.01))}ptrs[e.pointerId]=e});
-function up(e){delete ptrs[e.pointerId];lastD=0}
-cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-cv.addEventListener("wheel",function(e){e.preventDefault();tScale=Math.min(2.5,Math.max(.4,tScale*(e.deltaY<0?1.08:.92)))},{passive:false});
-/* kamera */
-var vid=$("video"),cb=$("cam"),stream=null;
-function stopCam(){if(stream){stream.getTracks().forEach(function(x){x.stop()});stream=null}vid.hidden=true;cb.textContent="📷 Kamera"}
-cb.onclick=function(){if(stream){stopCam();return}
- try{navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}).then(function(s){stream=s;vid.srcObject=s;vid.play();vid.hidden=false;cb.textContent="❌ Matikan"}).catch(function(){cb.textContent="Kamera ditolak"})}catch(e){cb.textContent="Kamera tidak ada"}};
-function resize(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);CAM.aspect=w/h;CAM.position.z=w/h<.8?8.2:6.2;CAM.updateProjectionMatrix()}
-addEventListener("resize",resize);
-function go(n){upd();["home","view","quiz"].forEach(function(s){$(s).hidden=s!==n});running=n==="view";$("c").hidden=!running;if(!running)stopCam();else{resize();auto=true;$("hint").hidden=false}}
-var clock=new THREE.Clock();
-(function loop(){requestAnimationFrame(loop);if(!running)return;var dt=clock.getDelta(),t=clock.elapsedTime;
- if(auto)rotY+=dt*.6;holder.rotation.y=rotY;holder.rotation.x=rotX;
- var s=holder.scale.x;holder.scale.setScalar(s+(tScale-s)*.12);
- holder.position.y=.35+Math.sin(t*1.5)*.07;
- if(cur==="jantung")W.jantung.scale.setScalar(1+.08*Math.pow(Math.max(0,Math.sin(t*6)),4));
- if(cur==="paru"){var br=Math.sin(t*1.6);W.paru.scale.set(1+.05*br,1+.03*br,1+.05*br)}
- ring.rotation.z=t*.5;ring.material.opacity=.45+.2*Math.sin(t*2);pts.rotation.y=t*.03;pts.rotation.x=t*.01;
- R.render(S,CAM)})();
-
-/* ---------- QUIZ ---------- */
+var cur=null,xr=false,baseScale=1,auto=true,OM=null,mode='marker';
+function applyX(){if(!OM||!OM.cur)return;W[OM.cur].traverse(function(o){if(o.material){o.material.transparent=xr;o.material.opacity=xr?.45:1;o.material.depthWrite=!xr}})}
+AFRAME.registerComponent('organ-model',{
+ init:function(){this.cur=null},
+ set:function(k){var o=this.el.object3D;if(this.cur)o.remove(W[this.cur]);this.cur=k;o.add(W[k]);W[k].scale.setScalar(1);applyX()},
+ tick:function(t,dt){if(!this.cur)return;var g=W[this.cur],o=this.el.object3D;
+  var fr=(mode==='free');o.scale.setScalar(baseScale*(fr?.55:.3));if(fr)o.position.set(0,Math.sin(t/650)*.05,-2.6);else o.position.set(0,.55+Math.sin(t/650)*.03,0);if(auto)o.rotation.y+=dt/1800;
+  if(this.cur==='jantung')g.scale.setScalar(1+.08*Math.pow(Math.max(0,Math.sin(t/165)),4));
+  if(this.cur==='paru'){var b=Math.sin(t/620);g.scale.set(1+.05*b,1+.03*b,1+.05*b)}}
+});
+</script></head>
+<body>
+<a-scene vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true" arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false; detectionMode: mono;">
+ <a-entity light="type: hemisphere; color: #ffffff; groundColor: #6b3a5a; intensity: 1.0"></a-entity>
+ <a-entity light="type: directional; color: #ffffff; intensity: 1.1" position="1 3 2"></a-entity>
+ <a-marker id="mk" type="pattern" url="marker/penanda.patt" smooth="true" smoothCount="8" smoothTolerance="0.01" smoothThreshold="5">
+  <a-entity id="holder" organ-model></a-entity>
+ </a-marker>
+ <a-marker id="mk2" preset="hiro" smooth="true" smoothCount="8" smoothTolerance="0.01" smoothThreshold="5"></a-marker>
+ <a-entity camera></a-entity>
+</a-scene>
+<div id="ui">
+ <div id="top"><b>❤️ AR Organ Manusia</b><button class="pill" onclick="openM('help')">❔ Bantuan</button></div>
+ <div id="modes"><div><button id="m1" class="on" onclick="setMode('marker')">📍 AR Marker</button><button id="m2" onclick="setMode('free')">🖐 Mode Bebas</button></div></div>
+ <div id="tools"><button class="tb" onclick="sc(1.2)">＋</button><button class="tb" onclick="sc(.83)">－</button><button id="rot" class="tb" onclick="toggleRot()">⏸</button><button id="xr" class="tb" onclick="toggleX()">◐</button><button class="tb" onclick="snap()">📸</button><button class="tb" onclick="openM('mkm')">🔳</button><button class="tb" onclick="startQuiz()">📝</button></div>
+ <div id="tip"><div>Marker belum terbaca. Pastikan seluruh bingkai hitam terlihat dan tidak silau, atau coba <b>Mode Bebas</b>.<br><button class="pill" onclick="setMode('free')">Pakai Mode Bebas</button></div></div>
+ <div id="scan"><span>📷 Arahkan kamera ke marker</span></div>
+ <div id="load">Memuat kamera…<small>Izinkan akses kamera saat diminta</small></div>
+ <div id="mkm" class="modal"><div class="mbox" style="text-align:center"><h2>Marker AR</h2><p style="color:#94a3b8;font-size:14px">Tampilkan gambar ini di layar lain (laptop atau ponsel kedua) atau cetak, lalu arahkan kamera ke marker.</p><img src="marker/penanda.png" alt="Marker" style="width:100%;max-width:420px;background:#fff;border-radius:12px"><p><button class="pill" onclick="closeM()">Tutup</button> <a class="pill" href="marker/penanda.png" download>Unduh</a></p></div></div>
+ <div id="help" class="modal"><div class="mbox"><h2>Cara memakai</h2><ol><li>Izinkan akses kamera saat diminta.</li><li>Siapkan marker: cetak, atau tampilkan di layar lain lewat tombol 🔳.</li><li>Arahkan kamera ke marker, organ 3D akan muncul di atasnya.</li><li>Geser jari untuk memutar, cubit untuk zoom, pilih organ lewat tombol di bawah.</li><li>Tidak punya marker? Pilih <b>Mode Bebas</b>: organ melayang di depan kamera.</li></ol><p style="color:#94a3b8;font-size:13px;line-height:1.7">＋ － ukuran · ⏸ putar otomatis · ◐ tembus pandang · 📸 simpan foto · 🔳 tampilkan marker · 📝 quiz</p><p><button class="pill" style="background:#f43f5e" onclick="closeM()">Mulai</button></p></div></div>
+ <div id="quiz" class="modal"><div class="mbox" id="qbox"></div></div>
+ <div id="sheet"><div id="card"><div id="hd" onclick="this.parentNode.classList.toggle('min')"></div><h2 id="t"></h2><div id="seg"></div><div id="tabc"></div></div><div id="chips"></div></div>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+function renderTab(){var k=cur,d=D[k],x=X[k],h='';
+ if(curTab===0)h='<small style=color:#f43f5e;font-weight:600>'+x.s.toUpperCase()+'</small><p>'+d.d+'</p><p class=lk>📍 '+x.l+'</p><small>'+d.f+'</small>';
+ else if(curTab===1)h=x.f.map(function(a,i){return'<div class=it><b>'+(i+1)+'. '+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
+ else if(curTab===2)h=x.p.map(function(a){return'<div class=it><b>'+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
+ else h='<div class=it><b>⚠️ Gangguan umum</b><span>'+x.g+'</span></div><div class=it><b>🛡️ Cara menjaga</b><span>'+H[k]+'</span></div>';
+ $('tabc').innerHTML=h;[].forEach.call($('seg').children,function(b,i){b.classList.toggle('on',i===curTab)})}
+function show(k){cur=k;OM.set(k);var d=D[k];$('t').textContent=d.e+' '+d.n;curTab=0;renderTab();[].forEach.call($('chips').children,function(b){b.classList.toggle('on',b.dataset.k===k)})}
+function toggleX(){xr=!xr;applyX();$('xr').textContent=xr?'◑':'◐'}
+function sc(f){baseScale=Math.min(2.5,Math.max(.4,baseScale*f))}
+function toggleRot(){auto=!auto;$('rot').textContent=auto?'⏸':'▶'}
+ORDER.forEach(function(k){var b=document.createElement('button');b.dataset.k=k;b.textContent=D[k].e+' '+D[k].n;b.onclick=function(){show(k)};$('chips').appendChild(b)});
+TN.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){curTab=i;renderTab()};$('seg').appendChild(b)});
+var sceneEl=document.querySelector('a-scene');
+function boot(){OM=$('holder').components['organ-model'];show('otak')}
+if(sceneEl.hasLoaded)boot();else sceneEl.addEventListener('loaded',boot);
+var tipOn=false;function hideLoad(){$('load').style.display='none';if(!tipOn){tipOn=true;setTimeout(function(){if(!everFound&&mode==='marker')$('tip').style.display='block'},9000)}}
+window.addEventListener('arjs-video-loaded',hideLoad);setTimeout(hideLoad,12000);
 var Q=[
 ["Bagian otak yang mengatur keseimbangan dan koordinasi gerak adalah…",["Otak kecil (cerebellum)","Otak besar","Batang otak","Kelenjar hipofisis"],0,"Otak kecil menjaga keseimbangan dan menghaluskan gerakan tubuh."],
 ["Kira-kira berapa berat otak orang dewasa?",["0,2 kg","1,4 kg","3 kg","5 kg"],1,"Otak dewasa beratnya sekitar 1,4 kg."],
@@ -231,21 +197,43 @@ var Q=[
 ["Asam yang dihasilkan lambung untuk membantu pencernaan adalah…",["Asam klorida (HCl)","Asam sitrat","Asam laktat","Asam folat"],0,"Asam lambung membunuh kuman dan mengaktifkan enzim pencernaan."],
 ["Saluran yang menghubungkan mulut dengan lambung adalah…",["Kerongkongan (esofagus)","Trakea","Usus halus","Ureter"],0,"Kerongkongan mendorong makanan ke lambung lewat gerakan peristaltik."],
 ["Makanan yang telah diaduk di lambung berubah menjadi bubur cair bernama…",["Kimus","Empedu","Urin","Plasma"],0,"Kimus kemudian dikirim ke usus halus."]];
-var qs=[],qi=0,sc=0,locked=false;
+
+var found=false,everFound=false,lastMk=null,camObj=null;
+function setMode(m){mode=m;$('m1').classList.toggle('on',m==='marker');$('m2').classList.toggle('on',m==='free');
+ var h=$('holder').object3D;h.rotation.x=0;
+ if(m==='free'){camObj.add(h);$('scan').style.display='none';$('tip').style.display='none'}
+ else{(lastMk||$('mk')).object3D.add(h);$('scan').style.display=found?'none':'block'}}
+['mk','mk2'].forEach(function(id){var m=$(id);
+ m.addEventListener('markerFound',function(){lastMk=m;found=everFound=true;$('tip').style.display='none';if(mode==='marker'){m.object3D.add($('holder').object3D);$('scan').style.display='none'}});
+ m.addEventListener('markerLost',function(){found=false;if(mode==='marker')$('scan').style.display='block'})});
+sceneEl.addEventListener('loaded',function(){camObj=document.querySelector('[camera]').object3D});
+if(sceneEl.hasLoaded)camObj=document.querySelector('[camera]').object3D;
+var tl=document.createElement('div');tl.id='touch';document.body.appendChild(tl);
+var tp={},ld=0;
+tl.addEventListener('pointerdown',function(e){tl.setPointerCapture(e.pointerId);tp[e.pointerId]=e;auto=false;$('rot').textContent='▶'});
+tl.addEventListener('pointermove',function(e){var o=tp[e.pointerId];if(!o)return;var ids=Object.keys(tp),h=$('holder').object3D;
+ if(ids.length===2){var a=tp[ids[0]],b=tp[ids[1]];if(e.pointerId==ids[0])a=e;else b=e;var d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(ld)baseScale=Math.min(2.5,Math.max(.4,baseScale*d/ld));ld=d}
+ else{h.rotation.y+=(e.clientX-o.clientX)*.012;h.rotation.x=Math.max(-1.2,Math.min(1.2,h.rotation.x+(e.clientY-o.clientY)*.012))}tp[e.pointerId]=e});
+function up(e){delete tp[e.pointerId];ld=0}
+tl.addEventListener('pointerup',up);tl.addEventListener('pointercancel',up);
+function openM(id){closeM();$(id).classList.add('open')}
+function closeM(){[].forEach.call(document.querySelectorAll('.modal'),function(m){m.classList.remove('open')})}
+function snap(){try{var v=document.querySelector('video'),c=sceneEl.canvas,w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio||1,2),o=document.createElement('canvas');o.width=w*r;o.height=h*r;var x=o.getContext('2d');x.fillStyle='#0b1120';x.fillRect(0,0,o.width,o.height);
+ if(v&&v.videoWidth){var s=Math.max(o.width/v.videoWidth,o.height/v.videoHeight),dw=v.videoWidth*s,dh=v.videoHeight*s;x.drawImage(v,(o.width-dw)/2,(o.height-dh)/2,dw,dh)}
+ sceneEl.renderer.render(sceneEl.object3D,sceneEl.camera);x.drawImage(c,0,0,o.width,o.height);
+ x.font=(14*r)+'px sans-serif';x.fillStyle='#fff';x.fillText('AR Organ Manusia - '+D[cur].n,12*r,o.height-14*r);
+ o.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ar-organ-'+cur+'.png';a.click()})}catch(e){alert('Tidak dapat menyimpan gambar di perangkat ini.')}}
+var qs=[],qi=0,sc2=0,lock=false;
 function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-function startQuiz(){qs=shuf(Q.map(function(x){return{q:x[0],o:shuf(x[1].map(function(t,i){return{t:t,ok:i===x[2]}})),e:x[3]}})).slice(0,10);qi=0;sc=0;go("quiz");drawQ()}
-function drawQ(){locked=false;var q=qs[qi];
- $("qbox").innerHTML='<div class="meta"><span>Soal '+(qi+1)+' / '+qs.length+'</span><span>Skor: '+sc+'</span></div><div class="bar"><i style="width:'+(qi/qs.length*100)+'%"></i></div><div class="q">'+q.q+'</div>'+
- q.o.map(function(o,i){return'<button class="opt" onclick="ans('+i+')">'+o.t+'</button>'}).join("")+'<div id="fb" class="fb"></div><div id="nx"></div>'}
-function ans(i){if(locked)return;locked=true;var q=qs[qi],bs=document.querySelectorAll(".opt");
- bs.forEach(function(b,k){if(q.o[k].ok)b.classList.add("ok");else if(k===i)b.classList.add("no")});
- var ok=q.o[i].ok;if(ok)sc++;
- $("fb").innerHTML=(ok?"✅ <b>Benar!</b> ":"❌ <b>Kurang tepat.</b> ")+q.e;
- $("nx").innerHTML='<button class="go" onclick="nextQ()">'+(qi+1<qs.length?"Lanjut →":"Lihat hasil")+'</button>'}
+function startQuiz(){qs=shuf(Q.map(function(x){return{q:x[0],o:shuf(x[1].map(function(t,i){return{t:t,ok:i===x[2]}})),e:x[3]}})).slice(0,10);qi=0;sc2=0;openM('quiz');drawQ()}
+function drawQ(){lock=false;var q=qs[qi];$('qbox').innerHTML='<div class=qm><span>Soal '+(qi+1)+' / '+qs.length+'</span><span>Skor: '+sc2+'</span></div><div class=bar><i style=width:'+(qi/qs.length*100)+'%></i></div><h3>'+q.q+'</h3>'+q.o.map(function(o,i){return'<button class=opt onclick=ans('+i+')>'+o.t+'</button>'}).join('')+'<div id=fb></div><div id=nx></div><p><button class=pill onclick=closeM()>Tutup</button></p>'}
+function ans(i){if(lock)return;lock=true;var q=qs[qi];[].forEach.call(document.querySelectorAll('.opt'),function(b,k){if(q.o[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('no')});var ok=q.o[i].ok;if(ok)sc2++;
+ $('fb').innerHTML=(ok?'✅ <b>Benar!</b> ':'❌ <b>Kurang tepat.</b> ')+q.e;$('nx').innerHTML='<button class=pill style=background:#f43f5e onclick=nextQ()>'+(qi+1<qs.length?'Lanjut →':'Lihat hasil')+'</button>'}
 function nextQ(){qi++;if(qi<qs.length)drawQ();else result()}
-function result(){var best=sc;try{best=Math.max(sc,+localStorage.getItem("bestOrgan")||0);localStorage.setItem("bestOrgan",best)}catch(e){}var p=sc/qs.length,m=p>=.9?["🏆","Luar biasa! Kamu ahli anatomi."]:p>=.7?["🎉","Bagus sekali! Pengetahuanmu sudah kuat."]:p>=.5?["👍","Lumayan! Pelajari lagi organnya di mode 3D."]:["📚","Ayo belajar lagi lewat tampilan organ, lalu coba ulang."];
- $("qbox").innerHTML='<div class="big">'+m[0]+'</div><div class="sc">'+sc+' / '+qs.length+'</div><div class="meta" style="justify-content:center">Skor terbaik: '+best+'</div><p style="text-align:center" class="fb">'+m[1]+'</p><div style="text-align:center"><button class="go" onclick="startQuiz()">Ulangi Quiz</button><button class="go alt" onclick="go(\'home\')">Ke Home</button></div>'}
-show("otak");seen={};upd();
-</script>
-</body>
-</html>
+function result(){var best=sc2;try{best=Math.max(sc2,+localStorage.getItem('bestAR')||0);localStorage.setItem('bestAR',best)}catch(e){}
+ var p=sc2/qs.length,m=p>=.9?['🏆','Luar biasa!']:p>=.7?['🎉','Bagus sekali!']:p>=.5?['👍','Lumayan, pelajari lagi organnya.']:['📚','Ayo belajar lagi lewat tampilan organ.'];
+ $('qbox').innerHTML='<div style=text-align:center><div style=font-size:56px>'+m[0]+'</div><h2>'+sc2+' / '+qs.length+'</h2><p>'+m[1]+'</p><p style=color:#94a3b8>Skor terbaik: '+best+'</p><button class=pill style=background:#f43f5e onclick=startQuiz()>Ulangi</button> <button class=pill onclick=closeM()>Tutup</button></div>'}
+function noCam(){setMode('free');hideLoad()}
+window.addEventListener('camera-error',function(){$('load').style.display='flex';$('load').innerHTML='Kamera tidak dapat diakses<small>Izinkan kamera di pengaturan browser lalu muat ulang. Jika dibuka dari aplikasi lain (WhatsApp, Instagram), buka lewat Chrome atau Safari.</small><button class=pill style=background:#f43f5e onclick=noCam()>Lanjut tanpa kamera</button>'});
+try{if(!localStorage.getItem('arHelp')){openM('help');localStorage.setItem('arHelp',1)}}catch(e){}
+</script><noscript>Aktifkan JavaScript untuk memakai aplikasi ini.</noscript></body></html>
