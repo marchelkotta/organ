@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AR Organ Manusia</title><meta name="theme-color" content="#0b1120"><meta name="description" content="AR organ manusia berbasis marker: otak, paru-paru, jantung, hati, ginjal, lambung, dan usus."><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ar-js-org/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
+<style>
+:root{--acc:#f43f5e;--panel:rgba(15,23,42,.93);--text:#f1f5f9;--muted:#94a3b8;--chip:#1e293b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#ui{position:fixed;inset:0;z-index:50;pointer-events:none;color:#fff}
+#ui button,#ui a,#card,#chips{pointer-events:auto}
+#top{position:absolute;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 18px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000b,#0000);font-size:16px}
+.pill{background:#ffffff2b;color:#fff;border:0;border-radius:999px;padding:8px 13px;font:inherit;font-size:13px;text-decoration:none;margin-left:6px;backdrop-filter:blur(6px)}
+#side{position:absolute;right:10px;top:42%;display:flex;flex-direction:column;gap:8px}
+.rb{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff2b;color:#fff;font-size:20px;backdrop-filter:blur(6px)}
+#scan{position:absolute;top:26%;left:0;right:0;text-align:center}
+#scan span{background:#000a;border-radius:999px;padding:10px 18px;font-size:14px}
+#load{position:absolute;inset:0;background:#0b1120;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:18px;gap:6px}
+#load small{color:var(--muted);font-size:13px}
+#sheet{position:absolute;left:0;right:0;bottom:0;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))}
+#card{background:var(--panel);color:var(--text);border-radius:18px;padding:8px 16px 12px;max-width:640px;margin:0 auto 8px;max-height:44vh;overflow:auto;backdrop-filter:blur(10px)}
+#hd{width:42px;height:5px;border-radius:9px;background:var(--muted);opacity:.5;margin:0 auto 8px;cursor:pointer}
+#card h2{margin:0;font-size:19px}#card.min #seg,#card.min #tabc{display:none}
+#seg{display:flex;gap:6px;margin:8px 0 10px;background:var(--chip);border-radius:12px;padding:4px}
+#seg button{flex:1;background:none;color:var(--muted);border:0;border-radius:9px;padding:7px 2px;font-size:13px}
+#seg button.on{background:var(--oc,var(--acc));color:#fff;font-weight:600}
+#tabc p{margin:0 0 8px;font-size:14px;line-height:1.55}#tabc .lk{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:13px}
+#tabc small{color:var(--muted);font-size:12.5px;line-height:1.45;display:block}
+.it{padding:8px 0;border-bottom:1px solid var(--chip)}.it:last-child{border:0}.it b{display:block;font-size:14px;margin-bottom:2px}.it span{font-size:13.5px;line-height:1.5;color:var(--muted)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+#chips button{flex:0 0 auto;background:var(--chip);color:var(--text);border:0;border-radius:999px;padding:9px 15px;font-size:14px}
+#chips button.on{background:var(--oc,var(--acc));color:#fff}
+#scan{top:30%!important}
+#modes{position:absolute;top:calc(54px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:center}
+#modes div{display:flex;background:#0009;border-radius:999px;padding:3px;pointer-events:auto}
+#modes button{border:0;background:none;color:#cbd5e1;padding:7px 14px;border-radius:999px;font-size:13px}
+#modes button.on{background:var(--acc);color:#fff;font-weight:600}
+#tools{position:absolute;top:calc(104px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;gap:7px;justify-content:center}
+.tb{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff2b;color:#fff;font-size:17px;backdrop-filter:blur(6px);pointer-events:auto}
+#tip{position:absolute;top:calc(158px + env(safe-area-inset-top,0px));left:12px;right:12px;text-align:center;display:none}
+#tip div{display:inline-block;background:#000c;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.6;pointer-events:auto}
+#touch{position:fixed;inset:0;z-index:40;touch-action:none}
+.modal{position:absolute;inset:0;background:#0b1120f5;display:none;overflow:auto;pointer-events:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 28px}
+.modal.open{display:block}.mbox{max-width:560px;margin:0 auto}.mbox li{margin-bottom:8px;line-height:1.5;font-size:14.5px}
+.opt{display:block;width:100%;text-align:left;background:#1e293b;color:#f1f5f9;border:2px solid transparent;border-radius:14px;padding:13px 14px;margin-bottom:9px;font-size:15px}
+.opt.ok{background:#16a34a33;border-color:#16a34a}.opt.no{background:#dc262633;border-color:#dc2626}
+.bar{height:8px;background:#1e293b;border-radius:9px;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#06b6d4)}
+.qm{display:flex;justify-content:space-between;color:#94a3b8;font-size:13px}#fb{font-size:14px;line-height:1.5;margin:6px 0 12px}.mbox h3{font-size:18px;line-height:1.4}
+#tabc{animation:fi .3s}@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#card h2{border-left:5px solid var(--oc,var(--acc));padding-left:10px}
+#cats{display:flex;gap:6px;margin-bottom:8px}#cats button{border:0;background:#ffffff1f;color:#e2e8f0;border-radius:999px;padding:6px 12px;font-size:12px}#cats button.on{background:#fff;color:#0f172a;font-weight:600}
+.nv{position:absolute;top:45%;width:38px;height:38px;border-radius:50%;border:0;background:#ffffff2b;color:#fff;font-size:24px;line-height:1;backdrop-filter:blur(6px);pointer-events:auto}.nv.l{left:8px}.nv.r{right:8px}
+#mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.mh{grid-column:1/-1;color:#94a3b8;font-size:13px;margin-top:8px}
+.mc{border:0;border-radius:16px;padding:14px 8px;color:#fff;background:linear-gradient(145deg,var(--a),var(--b));position:relative;text-align:center}.mc i{display:block;font-style:normal;font-size:34px}.mc b{display:block;font-size:15px}.mc span{font-size:11px;opacity:.9}
+.mc.seen::after{content:'\2713';position:absolute;top:6px;right:8px;background:#fff;color:#16a34a;width:20px;height:20px;border-radius:50%;font-size:13px;line-height:20px;font-weight:700}
+#tools{flex-wrap:wrap;padding:0 8px}.tb{width:38px;height:38px}#tip{top:calc(206px + env(safe-area-inset-top,0px))!important}</style>
+<script>
+var ORDER=["otak","paru","hati","usus"];
+var D={
+ otak:{n:"Otak",e:"🧠",a:"#ec4899",b:"#7c3aed",tag:"Pusat kendali tubuh",d:"Otak adalah pusat kendali tubuh. Ia mengatur pikiran, ingatan, emosi, gerakan, dan fungsi vital seperti pernapasan dan detak jantung.",p:["Otak besar","Otak kecil","Batang otak"],f:"💡 Beratnya sekitar 1,4 kg dan memakai kira-kira 20% energi tubuh."},
+ paru:{n:"Paru-paru",e:"🌬️",a:"#f472b6",b:"#0ea5e9",tag:"Penukar oksigen",d:"Paru-paru menukar gas: menyerap oksigen dari udara yang dihirup dan membuang karbon dioksida saat kita menghembuskan napas.",p:["Trakea","Bronkus","Paru kiri & kanan"],f:"💡 Ada sekitar 300 juta alveolus (kantong udara kecil) di kedua paru."},
+ hati:{n:"Hati",e:"🟤",a:"#b45309",b:"#7f1d1d",tag:"Penyaring racun",d:"Hati menyaring racun dari darah, membuat empedu untuk mencerna lemak, serta menyimpan energi dan vitamin.",p:["Lobus hati","Kantong empedu"],f:"💡 Hati adalah organ dalam terbesar dan bisa tumbuh kembali setelah sebagian diangkat."},
+ usus:{n:"Usus",e:"🌀",a:"#fb923c",b:"#dc2626",tag:"Penyerap nutrisi",d:"Usus halus menyerap nutrisi dari makanan, sedangkan usus besar menyerap air dan membentuk sisa makanan menjadi feses.",p:["Usus halus (oranye)","Usus besar (merah bata)"],f:"💡 Panjang usus halus bisa mencapai 6–7 meter pada orang dewasa."}
+};
+D.jantung={n:"Jantung",e:"❤️",a:"#ef4444",b:"#991b1b",tag:"Pompa darah",d:"Jantung memompa darah ke seluruh tubuh sehingga oksigen dan nutrisi sampai ke setiap sel. Ia berdetak tanpa henti sepanjang hidup.",p:["Aorta (merah)","Arteri paru (biru)","Vena cava (biru)"],f:"💡 Jantung berdetak sekitar 100.000 kali sehari."};
+D.ginjal={n:"Ginjal",e:"💧",a:"#f97316",b:"#9f1239",tag:"Penyaring darah",d:"Ginjal menyaring darah, membuang limbah dan kelebihan cairan dalam bentuk urin, serta menjaga keseimbangan garam dan tekanan darah.",p:["Ginjal kiri & kanan","Ureter (kuning)"],f:"💡 Kedua ginjal menyaring seluruh darah tubuh puluhan kali sehari."};
+D.lambung={n:"Lambung",e:"🥣",a:"#fbbf24",b:"#ea580c",tag:"Pencerna makanan",d:"Lambung mengaduk makanan dan mencampurnya dengan asam dan enzim menjadi bubur cair (kimus) yang siap dicerna di usus halus.",p:["Kerongkongan","Badan lambung","Duodenum (oranye)"],f:"💡 Lambung dewasa dapat menampung sekitar 1–1,5 liter makanan."};
+ORDER=["otak","paru","jantung","hati","ginjal","lambung","usus"];
+var H={otak:"tidur cukup 7–9 jam, rutin berolahraga, dan pakai helm untuk melindungi kepala.",paru:"jangan merokok, hindari asap dan polusi, serta latih pernapasan lewat olahraga.",jantung:"kurangi gorengan dan garam, olahraga rutin, dan kelola stres.",hati:"batasi alkohol, jaga berat badan, dan jangan sembarang minum obat tanpa resep.",ginjal:"minum air putih cukup, batasi garam, dan jangan menahan buang air kecil.",lambung:"makan teratur, kurangi makanan terlalu pedas atau asam, dan batasi kafein.",usus:"banyak makan serat (sayur dan buah), minum cukup air, dan jaga kebersihan makanan."};
+var seen={},curTab=0,TN=['Ringkasan','Fungsi','Bagian','Kesehatan'];
+var X={
+otak:{s:'Sistem saraf',l:'Berada di dalam tengkorak dan dilindungi tiga lapisan selaput (meninges) serta cairan serebrospinal.',f:[['Berpikir dan belajar','Korteks otak besar mengolah bahasa, logika, dan ingatan.'],['Mengendalikan gerak','Mengirim perintah ke otot lewat sumsum tulang belakang dan saraf.'],['Mengolah indra','Menerjemahkan sinyal penglihatan, pendengaran, rasa, dan sentuhan.'],['Mengatur fungsi vital','Batang otak menjaga napas, detak jantung, dan kesadaran.']],p:[['Otak besar (cerebrum)','Terbagi dua belahan kiri dan kanan; pusat pikiran, ingatan, dan emosi.'],['Otak kecil (cerebellum)','Menjaga keseimbangan, postur, dan koordinasi gerak halus.'],['Batang otak','Penghubung otak dengan sumsum tulang belakang; mengatur fungsi otomatis.']],g:'Stroke, migrain, cedera kepala, dan demensia.'},
+paru:{s:'Sistem pernapasan',l:'Di rongga dada, diapit tulang rusuk dan bersebelahan dengan jantung.',f:[['Pertukaran gas','Oksigen masuk ke darah dan karbon dioksida dibuang di alveolus.'],['Menyaring udara','Rambut getar dan lendir di saluran napas menangkap debu dan kuman.'],['Menjaga keasaman darah','Pembuangan karbon dioksida membantu menjaga pH darah.'],['Membantu berbicara','Aliran udara dari paru menggetarkan pita suara.']],p:[['Trakea','Pipa udara bercincin tulang rawan yang bercabang menjadi dua bronkus.'],['Bronkus dan bronkiolus','Cabang saluran napas yang makin kecil menuju alveolus.'],['Paru kanan dan kiri','Kanan tiga lobus, kiri dua lobus karena berbagi ruang dengan jantung.']],g:'Asma, pneumonia, TBC, dan penyakit paru obstruktif kronis (PPOK).'},
+jantung:{s:'Sistem peredaran darah',l:'Di tengah rongga dada, sedikit condong ke kiri, di antara kedua paru. Memiliki empat ruang: dua serambi dan dua bilik.',f:[['Memompa darah','Mengalirkan darah ke paru dan ke seluruh tubuh tanpa henti.'],['Mengantar oksigen','Darah kaya oksigen dari paru dibagikan ke semua jaringan.'],['Mengatur tekanan darah','Kekuatan dan laju pompa menentukan tekanan di pembuluh.'],['Menjaga irama','Sel pemacu alami (nodus SA) menghasilkan sinyal detak.']],p:[['Aorta (merah)','Arteri terbesar; membawa darah kaya oksigen ke seluruh tubuh.'],['Arteri paru (biru)','Membawa darah miskin oksigen dari jantung ke paru.'],['Vena cava (biru)','Mengembalikan darah dari tubuh ke serambi kanan.']],g:'Penyakit jantung koroner, hipertensi, gagal jantung, dan aritmia.'},
+hati:{s:'Sistem pencernaan',l:'Di perut kanan atas, tepat di bawah diafragma.',f:[['Menyaring racun','Menetralkan alkohol, obat, dan zat berbahaya dari darah.'],['Membuat empedu','Empedu membantu mencerna dan menyerap lemak.'],['Mengolah nutrisi','Menyimpan glukosa sebagai glikogen serta menyimpan vitamin dan zat besi.'],['Membuat protein darah','Memproduksi albumin dan faktor pembekuan darah.']],p:[['Lobus hati','Berisi sel hati (hepatosit) yang bekerja menyaring dan mengolah darah.'],['Kantong empedu (hijau)','Menyimpan dan memekatkan empedu sebelum dialirkan ke usus halus.']],g:'Hepatitis, perlemakan hati, sirosis, dan batu empedu.'},
+ginjal:{s:'Sistem ekskresi',l:'Di belakang rongga perut, di kedua sisi tulang belakang bagian pinggang.',f:[['Menyaring darah','Nefron menyaring limbah dan kelebihan cairan menjadi urin.'],['Menjaga cairan dan garam','Mengatur keseimbangan air, natrium, dan kalium.'],['Mengatur tekanan darah','Menghasilkan hormon renin yang memengaruhi tekanan darah.'],['Mendukung darah dan tulang','Menghasilkan eritropoietin dan mengaktifkan vitamin D.']],p:[['Ginjal kiri dan kanan','Berbentuk kacang; masing-masing berisi sekitar satu juta nefron.'],['Ureter (kuning)','Saluran yang mengalirkan urin dari ginjal ke kandung kemih.']],g:'Batu ginjal, infeksi saluran kemih, dan penyakit ginjal kronis.'},
+lambung:{s:'Sistem pencernaan',l:'Di perut kiri atas, di bawah diafragma, antara kerongkongan dan usus halus.',f:[['Mengaduk makanan','Dinding otot meremas makanan menjadi bubur cair (kimus).'],['Mencerna protein','Asam klorida dan enzim pepsin memecah protein.'],['Membunuh kuman','Keasaman tinggi membantu membasmi mikroba pada makanan.'],['Mengatur pengosongan','Katup pilorus melepas kimus sedikit demi sedikit ke usus halus.']],p:[['Kerongkongan','Saluran otot yang mendorong makanan ke lambung.'],['Badan lambung','Bagian utama yang mengaduk dan menampung makanan.'],['Duodenum (oranye)','Bagian pertama usus halus yang menerima kimus dari lambung.']],g:'Gastritis, tukak lambung, dan refluks asam (GERD).'},
+usus:{s:'Sistem pencernaan',l:'Memenuhi rongga perut; usus halus di tengah, usus besar membingkainya.',f:[['Menyerap nutrisi','Jonjot (vili) usus halus menyerap gula, asam amino, lemak, dan vitamin.'],['Menyerap air','Usus besar menyerap air dan mineral dari sisa makanan.'],['Membentuk feses','Sisa makanan dipadatkan lalu dikeluarkan lewat rektum.'],['Menjaga imunitas','Sebagian besar jaringan imun dan mikrobiota usus berada di sini.']],p:[['Usus halus (oranye)','Terdiri atas duodenum, jejunum, dan ileum; tempat utama penyerapan.'],['Usus besar (merah bata)','Kolon dengan sekat (haustra); menyerap air dan membentuk feses.']],g:'Diare, sembelit, radang usus, dan apendisitis.'}};
+
+function M(c,r){return new THREE.MeshPhysicalMaterial({color:c,roughness:r||.5,clearcoat:.5,clearcoatRoughness:.3,side:THREE.DoubleSide})}
+function mesh(g,m,p,s){var x=new THREE.Mesh(g,m);if(p)x.position.set(p[0],p[1],p[2]);if(s)x.scale.set(s[0],s[1],s[2]);return x}
+function bumpy(g,a,f,a2,f2){var p=g.attributes.position,v=new THREE.Vector3();for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var k=1+a*Math.sin(v.x*f)*Math.sin(v.y*f+1)*Math.sin(v.z*f+2)+(a2||0)*Math.sin(v.x*(f2||20)+v.z*3)*Math.sin(v.y*(f2||20));p.setXYZ(i,v.x*k,v.y*k,v.z*k)}g.computeVertexNormals();return g}
+function tube(pts,r,c,seg,closed){return mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed||false),seg||100,r,14),M(c,.5))}
+var W={};
+(function(){var g=new THREE.Group(),m=M(0xf3a6bb,.7);
+ [-1,1].forEach(function(s){g.add(mesh(bumpy(new THREE.SphereGeometry(1,96,96),.07,9,.035,18),m,[s*.53,.15,0],[.62,.85,1.1]))});
+ g.add(mesh(new THREE.BoxGeometry(.04,.5,1.6),M(0xc2708a),[0,.2,0]));
+ g.add(mesh(bumpy(new THREE.SphereGeometry(1,48,48),.06,14,.04,24),M(0xd98aa4,.7),[0,-.62,-.75],[.6,.35,.4]));
+ g.add(mesh(new THREE.CylinderGeometry(.14,.1,.75,24),M(0xe9b9ac),[0,-.92,-.2]));
+ W.otak=g})();
+(function(){var g=new THREE.Group(),m=M(0xea8fa0,.65),a=M(0xa7bdd2,.35);
+ [-1,1].forEach(function(s){var l=mesh(bumpy(new THREE.SphereGeometry(1,64,64),.05,6,.02,14),m,[s*.74,-.2,0],[.6,1.05,.52]);l.rotation.z=-s*.08;g.add(l);
+  var b=mesh(new THREE.CylinderGeometry(.06,.05,.95,14),a,[s*.34,.32,0]);b.rotation.z=s*.85;g.add(b);
+  for(var i=0;i<3;i++){var br=mesh(new THREE.CylinderGeometry(.03,.025,.6,10),a,[s*(.55+i*.12),-.1-i*.3,0]);br.rotation.z=-s*(.5+i*.25);g.add(br)}});
+ g.add(mesh(new THREE.CylinderGeometry(.11,.11,1.3,18),a,[0,.9,0]));
+ for(var i=0;i<6;i++){var tr=mesh(new THREE.TorusGeometry(.12,.015,6,20),M(0x7f98b0),[0,.4+i*.19,0]);tr.rotation.x=Math.PI/2;g.add(tr)}
+ W.paru=g})();
+(function(){var g=new THREE.Group(),geo=new THREE.SphereGeometry(1,64,64),p=geo.attributes.position,v=new THREE.Vector3();
+ for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var t=(v.x+1)/2;p.setXYZ(i,v.x,v.y*(1-.6*t),v.z*(1-.2*t))}geo.computeVertexNormals();
+ var L=mesh(geo,M(0x8f3b2b,.35),[0,.1,0],[1.5,.85,.9]);L.rotation.z=.15;g.add(L);
+ g.add(mesh(new THREE.SphereGeometry(.25,32,32),M(0x4f9a3f,.4),[.1,-.52,.55],[.8,1.6,.8]));
+ g.add(tube([new THREE.Vector3(.1,-.4,.5),new THREE.Vector3(.0,-.2,.55),new THREE.Vector3(-.1,0,.45)],.04,0x4f9a3f,20));
+ W.hati=g})();
+(function(){var g=new THREE.Group(),pts=[];
+ for(var i=0;i<6;i++){var y=.62-i*.25,d=i%2?-1:1;for(var j=0;j<=8;j++){var x=-.6+1.2*(d>0?j/8:1-j/8);pts.push(new THREE.Vector3(x,y+(j%2?.08:-.08),Math.sin(j+i)*.1))}}
+ g.add(tube(pts,.075,0xf3a37c,600));
+ var big=[[-.95,-.85],[-.95,.85],[.95,.85],[.95,-.85],[.45,-.85]].map(function(q){return new THREE.Vector3(q[0],q[1],0)});
+ var bg=mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(big,false,"catmullrom",.15),240,.17,16),M(0xc4604a,.6));g.add(bg);
+ for(var k=0;k<14;k++){var h=mesh(new THREE.TorusGeometry(.17,.03,8,18),M(0xa84c3a),[-.95,-.85+k*.12,0]);h.rotation.y=Math.PI/2;g.add(h)}
+ W.usus=g})();
+function V(a){return new THREE.Vector3(a[0],a[1],a[2])}
+var xr=false;
+(function(){var g=new THREE.Group(),geo=new THREE.SphereGeometry(1,64,64),p=geo.attributes.position,v=new THREE.Vector3();
+ for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var t=(1-v.y)/2,y=v.y>0?v.y-.22*Math.exp(-v.x*v.x*9)*v.y:v.y;p.setXYZ(i,v.x*(1-.5*t),y*1.05,v.z*(1-.15*t))}geo.computeVertexNormals();
+ var h=mesh(geo,M(0xc2272d,.4),[0,-.1,0],[.9,.95,.8]);h.rotation.z=.25;g.add(h);
+ g.add(tube([[0,.75,0],[0,1.25,0],[.3,1.55,0],[.75,1.35,0],[.85,.85,0]].map(V),.14,0xd13a3a,60));
+ g.add(tube([[-.3,.7,.35],[-.5,1.2,.25],[-.95,1.3,.15]].map(V),.1,0x3b6fd4,40));
+ g.add(tube([[.5,.8,-.2],[.55,1.2,-.2],[.5,1.6,-.2]].map(V),.11,0x3b6fd4,30));
+ W.jantung=g})();
+(function(){var g=new THREE.Group();
+ [-1,1].forEach(function(s){var geo=new THREE.SphereGeometry(1,48,48),p=geo.attributes.position,v=new THREE.Vector3();
+  for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);var x=(v.x<0?v.x*(1-.4*Math.exp(-v.y*v.y*8)):v.x)+.45*v.y*v.y;p.setXYZ(i,x,v.y,v.z)}geo.computeVertexNormals();
+  g.add(mesh(geo,M(0xa8433b,.45),[s*.85,.25,0],[.5*s,.85,.4]));
+  g.add(tube([[s*.6,-.1,0],[s*.55,-.6,.05],[s*.3,-1.2,.1]].map(V),.04,0xe8c95c,40));
+  g.add(tube([[s*.55,.3,0],[s*.3,.4,-.05],[s*.12,.35,-.1]].map(V),.05,0xc23b3b,20));
+  g.add(tube([[s*.55,.15,0],[s*.3,.1,-.05],[s*.12,.1,-.1]].map(V),.05,0x3b6fd4,20))});
+ g.add(mesh(new THREE.CylinderGeometry(.09,.09,2.6,16),M(0xc23b3b),[-.1,0,-.1]));
+ g.add(mesh(new THREE.CylinderGeometry(.09,.09,2.6,16),M(0x3b6fd4),[.12,0,-.1]));
+ W.ginjal=g})();
+(function(){var g=new THREE.Group(),m=M(0xe58b7f,.5);
+ var b=mesh(bumpy(new THREE.SphereGeometry(1,64,64),.03,8),m,[.15,.1,0],[.75,.95,.6]);b.rotation.z=-.3;g.add(b);
+ g.add(mesh(bumpy(new THREE.SphereGeometry(1,48,48),.03,8),m,[-.35,-.7,0],[.6,.42,.45]));
+ g.add(tube([[.5,1.5,0],[.45,1.05,0],[.3,.8,0]].map(V),.1,0xeaa8a0,40));
+ g.add(tube([[-.75,-.7,0],[-1.05,-.55,0],[-1.2,-.1,0],[-.9,.2,0]].map(V),.1,0xf0a050,60));
+ W.lambung=g})();
+
+(function(){var g=new THREE.Group(),m=M(0xe8b27a,.6),c=[];
+ for(var i=0;i<10;i++){var x=-1.4+i*.3,y=.12*Math.sin(i*.55)-.05,r=.14+.028*i;g.add(mesh(bumpy(new THREE.SphereGeometry(1,24,24),.08,9),m,[x,y,0],[r*1.25,r,r*.9]));c.push([x,y,0])}
+ g.add(tube(c.map(V),.035,0xf6e3a1,60));
+ g.add(tube([[1.0,.7,0],[1.5,.5,0],[1.65,-.1,0],[1.3,-.6,0],[.9,-.5,0]].map(V),.13,0xf0a050,60));
+ W.pankreas=g})();
+(function(){var g=new THREE.Group(),s=mesh(bumpy(new THREE.SphereGeometry(1,48,48),.04,7),M(0x7b2d4f,.4),[0,0,0],[.85,1.25,.55]);s.rotation.z=.35;g.add(s);
+ g.add(tube([[-.35,-.2,.4],[-.7,-.5,.5],[-1.0,-.6,.5]].map(V),.06,0xc23b3b,20));
+ g.add(tube([[-.3,-.35,.38],[-.65,-.75,.45],[-.95,-.95,.45]].map(V),.06,0x3b6fd4,20));
+ W.limpa=g})();
+(function(){var g=new THREE.Group();g.add(mesh(new THREE.SphereGeometry(1,48,48),M(0xe39a8f,.45),[0,0,0],[.85,.95,.75]));
+ [-1,1].forEach(function(s){g.add(tube([[s*.9,1.5,0],[s*.7,1.0,0],[s*.3,.6,0]].map(V),.05,0xe8c95c,30))});
+ g.add(mesh(new THREE.CylinderGeometry(.1,.1,.8,16),M(0xe8c95c),[0,-1.2,0]));W.kemih=g})();
+(function(){var g=new THREE.Group(),m=M(0xc4574a,.5);
+ g.add(mesh(new THREE.CylinderGeometry(.28,.28,2.4,24),M(0xa7bdd2,.35),[0,0,-.1]));
+ [-1,1].forEach(function(s){var l=mesh(new THREE.SphereGeometry(1,40,40),m,[s*.62,.1,.2],[.38,.8,.3]);l.rotation.z=-s*.2;g.add(l)});
+ g.add(mesh(new THREE.BoxGeometry(.5,.18,.16),m,[0,-.15,.3]));W.tiroid=g})();
+(function(){var g=new THREE.Group(),geo=new THREE.SphereGeometry(1,32,24),p=geo.attributes.position,v=new THREE.Vector3();
+ for(var i=0;i<p.count;i++){v.fromBufferAttribute(p,i);p.setXYZ(i,v.x,v.y*.38*(1-.6*Math.exp(-(v.x*v.x+v.z*v.z)*5)),v.z)}geo.computeVertexNormals();
+ var mr=M(0xd22b2b,.35),P3=[[-1.2,.5,.2],[-.6,.95,-.3],[.2,1.0,.1],[1.0,.6,-.2],[-.9,-.2,.5],[.1,.0,.8],[.85,-.1,.5],[-.3,-.7,-.4],[.5,-.9,.0],[-1.1,-.9,-.1],[1.2,-.8,.3],[.2,-1.25,.5],[-.2,.5,-.9],[.9,.5,.8]];
+ P3.forEach(function(q,i){var d=mesh(geo,mr,q,[.42,.42,.42]);d.rotation.set(i*.9,i*1.3,i*.5);g.add(d)});
+ var w=mesh(bumpy(new THREE.SphereGeometry(1,40,40),.12,8),M(0xf2efe6,.6),[-.05,.1,-.2],[.62,.62,.62]);g.add(w);
+ [[.3,.35,.5],[-.35,.2,.45],[.1,-.3,.55]].forEach(function(q){g.add(mesh(new THREE.SphereGeometry(1,12,12),M(0x7b5ea7,.5),q,[.12,.12,.12]))});
+ [[1.3,1.1,0],[-1.4,.1,.7],[.3,-1.5,-.2],[-.6,1.35,.5],[1.5,-.2,-.6],[-.9,-1.3,.4]].forEach(function(q,i){var t=mesh(new THREE.SphereGeometry(1,14,14),M(0xe8b85a,.5),q,[.16,.09,.16]);t.rotation.z=i;g.add(t)});
+ W.darah=g})();
+(function(){var g=new THREE.Group();
+ for(var i=0;i<9;i++){(function(i){var a=i*Math.PI*2/9,pts=[];[-.9,-.45,0,.45,.9].forEach(function(t){var rad=.3*Math.sqrt(Math.max(0,1-t*t/1.0))+.03;pts.push([t,Math.cos(a)*rad,Math.sin(a)*rad])});g.add(tube(pts.map(V),.08,i%2?0xb23a3a:0xc24848,30))})(i)}
+ g.add(mesh(new THREE.SphereGeometry(1,24,24),M(0xb23a3a,.5),[0,0,0],[.85,.22,.22]));
+ g.add(tube([[-.9,0,0],[-1.2,0,0],[-1.6,0,0]].map(V),.09,0xf1e8d4,10));g.add(tube([[.9,0,0],[1.2,0,0],[1.6,0,0]].map(V),.09,0xf1e8d4,10));
+ W.otot=g})();
+(function(){var g=new THREE.Group(),m=M(0xeee2c6,.6);
+ g.add(tube([[0,-1.1,0],[.02,-.4,0],[-.02,.4,0],[0,1.0,0]].map(V),.24,0xeee2c6,40));
+ [-1,1].forEach(function(s){g.add(mesh(bumpy(new THREE.SphereGeometry(1,32,32),.05,8),m,[s*.3,-1.3,0],[.36,.38,.36]))});
+ var nk=mesh(new THREE.CylinderGeometry(.17,.22,.8,20),m,[.45,1.2,0]);nk.rotation.z=-1.0;g.add(nk);
+ g.add(mesh(bumpy(new THREE.SphereGeometry(1,32,32),.04,8),m,[.9,1.45,0],[.4,.4,.4]));
+ g.add(mesh(bumpy(new THREE.SphereGeometry(1,24,24),.06,8),m,[-.28,1.05,0],[.28,.22,.28]));
+ W.tulang=g})();
+(function(){var g=new THREE.Group(),mem=new THREE.MeshPhysicalMaterial({color:0xf5b7c4,transparent:true,opacity:.22,roughness:.2,side:THREE.DoubleSide,depthWrite:false});mem.userData.keep=true;
+ g.add(mesh(new THREE.SphereGeometry(1.6,48,48),mem));
+ g.add(mesh(new THREE.SphereGeometry(.62,40,40),M(0x6b4fa3,.45),[.1,.1,0]));g.add(mesh(new THREE.SphereGeometry(.22,24,24),M(0x3d2a73,.4),[.25,.2,.45]));
+ [[-.9,.7,.5],[.9,-.6,.6],[-.7,-.8,-.5],[1.0,.7,-.4]].forEach(function(q){var t=mesh(new THREE.SphereGeometry(1,20,20),M(0xf08a3c,.45),q,[.34,.18,.18]);t.rotation.z=q[0];g.add(t)});
+ for(var i=0;i<4;i++){var t=mesh(new THREE.TorusGeometry(.4-i*.03,.05,8,28,Math.PI),M(0x3aa6a0,.5),[-.8,-.45+i*.14,.7]);t.rotation.x=Math.PI/2;g.add(t)}
+ g.add(tube([[-.2,.85,.3],[.2,.95,-.2],[.6,.75,.2],[.85,.3,.5]].map(V),.06,0x4c8fd6,30));
+ [[.5,-.5,.7],[.8,-.1,.9],[-.3,.5,.9],[-.5,-.2,.9],[.1,-.7,.6],[.7,.6,.8]].forEach(function(q){g.add(mesh(new THREE.SphereGeometry(.07,8,8),M(0x333333),q))});
+ W.sel=g})();
+(function(){var g=new THREE.Group(),b=M(0xeee2c6,.6),c=M(0xa9d4e8,.35);
+ g.add(mesh(new THREE.CylinderGeometry(.3,.34,1.6,24),b,[0,1.15,0]));
+ [-1,1].forEach(function(s){g.add(mesh(bumpy(new THREE.SphereGeometry(1,32,32),.04,8),b,[s*.34,.3,0],[.42,.4,.5]));g.add(mesh(new THREE.SphereGeometry(1,28,20),c,[s*.34,.0,0],[.4,.13,.46]));
+  var me=mesh(new THREE.TorusGeometry(.3,.09,12,32),M(0xe9e2d0,.55),[s*.34,-.22,0],[1,1,.8]);me.rotation.x=Math.PI/2;g.add(me)});
+ g.add(mesh(new THREE.CylinderGeometry(.85,.7,.22,32),b,[0,-.5,0]));g.add(mesh(new THREE.CylinderGeometry(.27,.3,1.6,24),b,[0,-1.4,0]));
+ g.add(mesh(new THREE.SphereGeometry(1,24,20),b,[0,.4,.85],[.38,.45,.16]));
+ g.add(tube([[.12,.05,.05],[-.05,-.2,0],[-.12,-.45,-.05]].map(V),.05,0xd9a45b,20));g.add(tube([[-.12,.05,.05],[.05,-.2,0],[.12,-.45,-.05]].map(V),.05,0xd9a45b,20));
+ [-1,1].forEach(function(s){g.add(tube([[s*.82,.3,0],[s*.86,-.1,0],[s*.78,-.55,0]].map(V),.05,0xd9c08a,20))});
+ W.sendi=g})();
+
+D.pankreas={n:'Pankreas',e:'🟡',a:'#f59e0b',b:'#b45309',tag:'Enzim dan insulin',d:'Pankreas adalah kelenjar memanjang di belakang lambung yang menghasilkan enzim pencernaan serta hormon insulin dan glukagon untuk mengatur gula darah.',p:[],f:'💡 Hanya sekitar 1 sampai 2% jaringan pankreas yang berupa pulau Langerhans, tetapi merekalah penghasil insulin.'};
+D.limpa={n:'Limpa',e:'🟣',a:'#a855f7',b:'#6b21a8',tag:'Penyaring darah',d:'Limpa menyaring darah, membuang sel darah merah yang tua, dan menyimpan sel imun yang membantu melawan infeksi.',p:[],f:'💡 Limpa tidak vital: orang tetap dapat hidup tanpanya, tetapi lebih rentan terhadap infeksi tertentu.'};
+D.kemih={n:'Kandung Kemih',e:'💧',a:'#38bdf8',b:'#0369a1',tag:'Penampung urin',d:'Kandung kemih menampung urin dari ginjal sampai penuh, lalu mengeluarkannya melalui uretra saat buang air kecil.',p:[],f:'💡 Kandung kemih dewasa umumnya menampung sekitar 400 sampai 600 ml urin sebelum terasa sangat penuh.'};
+D.tiroid={n:'Tiroid',e:'🦋',a:'#fb7185',b:'#be123c',tag:'Pengatur metabolisme',d:'Tiroid adalah kelenjar berbentuk kupu-kupu di leher yang menghasilkan hormon tiroksin (T4) dan triiodotironin (T3) untuk mengatur laju metabolisme.',p:[],f:'💡 Tiroid membutuhkan yodium untuk membuat hormonnya, itulah sebabnya garam beryodium dianjurkan.'};
+D.darah={n:'Darah',e:'🔴',a:'#ef4444',b:'#7f1d1d',tag:'Pengangkut kehidupan',d:'Darah adalah jaringan cair yang mengangkut oksigen, nutrisi, hormon, dan limbah, serta melindungi tubuh dari infeksi dan perdarahan.',p:[],f:'💡 Orang dewasa memiliki sekitar 5 liter darah, dan sel darah merah hidup sekitar 120 hari.'};
+D.otot={n:'Otot',e:'💪',a:'#f87171',b:'#991b1b',tag:'Penggerak tubuh',d:'Otot adalah jaringan yang dapat berkontraksi sehingga tubuh bergerak, menjaga postur, dan menghasilkan panas. Ada otot rangka, otot polos, dan otot jantung.',p:[],f:'💡 Tubuh manusia memiliki lebih dari 600 otot rangka.'};
+D.tulang={n:'Tulang',e:'🦴',a:'#d6c9a8',b:'#78716c',tag:'Penopang tubuh',d:'Tulang membentuk rangka yang menopang tubuh, melindungi organ, menjadi tempat melekatnya otot, menyimpan kalsium, dan membuat sel darah di sumsum tulang.',p:[],f:'💡 Orang dewasa memiliki 206 tulang, sedangkan bayi lahir dengan sekitar 270 yang sebagian akan menyatu.'};
+D.sel={n:'Sel',e:'🔬',a:'#34d399',b:'#0e7490',tag:'Satuan kehidupan',d:'Sel adalah unit terkecil makhluk hidup. Tubuh manusia tersusun dari triliunan sel, dan tiap sel memiliki bagian-bagian (organel) yang bekerja sesuai tugasnya.',p:[],f:'💡 Tubuh manusia dewasa diperkirakan tersusun dari puluhan triliun sel.'};
+D.sendi={n:'Sendi',e:'🦵',a:'#a3e635',b:'#4d7c0f',tag:'Penghubung tulang',d:'Sendi adalah pertemuan antartulang yang memungkinkan gerakan sekaligus menahan beban. Model ini menampilkan sendi lutut, sendi engsel terbesar tubuh.',p:[],f:'💡 Tulang rawan sendi tidak memiliki pembuluh darah sehingga sembuhnya lambat.'};
+X.pankreas={s:'Sistem pencernaan dan endokrin',l:'Di perut bagian atas, di belakang lambung, dengan bagian kepala dikelilingi duodenum.',f:[['Membuat enzim pencernaan','Amilase, lipase, dan protease memecah karbohidrat, lemak, dan protein.'],['Menghasilkan insulin','Sel beta menurunkan kadar gula darah.'],['Menghasilkan glukagon','Sel alfa menaikkan gula darah saat dibutuhkan.'],['Menetralkan asam','Cairan basa pankreas menetralkan asam lambung di usus halus.']],p:[['Kepala','Bagian paling tebal, berada di lekukan duodenum (oranye).'],['Badan dan ekor','Bagian memanjang ke kiri yang berakhir dekat limpa.'],['Saluran pankreas (kuning)','Mengalirkan enzim ke duodenum.']],g:'Diabetes melitus, pankreatitis, dan sumbatan saluran oleh batu empedu.'};
+X.limpa={s:'Sistem limfatik dan imun',l:'Di perut kiri atas, di belakang lambung dan terlindungi tulang rusuk.',f:[['Menyaring darah','Pulpa merah menangkap sel darah merah yang rusak atau tua.'],['Melawan infeksi','Pulpa putih berisi limfosit yang mengenali kuman.'],['Menyimpan sel darah','Menjadi cadangan trombosit dan sel imun yang dapat dilepas saat dibutuhkan.'],['Mendaur ulang zat besi','Besi dari sel darah tua dikirim kembali ke sumsum tulang.']],p:[['Pulpa merah','Menyaring darah dan menyingkirkan sel yang rusak.'],['Pulpa putih','Jaringan limfoid yang menjalankan respons kekebalan.'],['Pembuluh limpa (merah dan biru)','Arteri dan vena yang keluar masuk di bagian cekung limpa.']],g:'Pembesaran limpa, robekan akibat benturan, dan infeksi.'};
+X.kemih={s:'Sistem ekskresi',l:'Di rongga panggul, di belakang tulang kemaluan.',f:[['Menampung urin','Dindingnya dapat meregang saat terisi.'],['Memberi sinyal penuh','Reseptor regang mengirim sinyal ke otak sehingga muncul dorongan berkemih.'],['Mengosongkan urin','Otot detrusor berkontraksi sementara sfingter uretra mengendur.'],['Mencegah kebocoran','Sfingter menahan urin sampai waktu yang tepat.']],p:[['Dinding otot (detrusor)','Lapisan otot polos yang berkontraksi untuk mengosongkan kandung kemih.'],['Ureter (kuning, dua)','Saluran dari ginjal yang masuk di bagian atas.'],['Uretra','Saluran keluar urin dari kandung kemih ke luar tubuh.']],g:'Infeksi saluran kemih, batu kandung kemih, dan inkontinensia urin.'};
+X.tiroid={s:'Sistem endokrin',l:'Di leher bagian depan, tepat di bawah jakun dan melingkupi trakea.',f:[['Mengatur metabolisme','Hormon tiroid menentukan seberapa cepat sel memakai energi.'],['Mengatur suhu tubuh','Memengaruhi produksi panas tubuh.'],['Mendukung tumbuh kembang','Penting bagi perkembangan otak dan pertumbuhan anak.'],['Memengaruhi jantung','Memengaruhi laju detak dan tenaga pompa jantung.']],p:[['Lobus kiri dan kanan','Dua sayap kelenjar yang menghasilkan hormon.'],['Isthmus','Jembatan jaringan yang menghubungkan kedua lobus.'],['Trakea (abu-abu)','Pipa udara yang dilingkupi tiroid.']],g:'Hipotiroid, hipertiroid, gondok, dan nodul tiroid.'};
+X.darah={s:'Sistem peredaran darah',l:'Mengalir di seluruh tubuh melalui pembuluh darah; sel darah dibuat di sumsum tulang.',f:[['Mengangkut oksigen','Hemoglobin dalam sel darah merah mengikat oksigen.'],['Melawan infeksi','Sel darah putih mengenali dan menghancurkan kuman.'],['Membekukan darah','Trombosit menutup luka agar darah tidak terus keluar.'],['Mengatur suhu dan pH','Aliran darah menyebarkan panas dan menjaga keseimbangan asam-basa.']],p:[['Sel darah merah (eritrosit)','Cakram cekung merah; paling banyak dan membawa oksigen.'],['Sel darah putih (leukosit)','Sel besar berwarna putih; bagian dari sistem kekebalan.'],['Trombosit (kuning)','Keping kecil yang membantu pembekuan.']],g:'Anemia, leukemia, hemofilia, dan gangguan pembekuan.'};
+X.otot={s:'Sistem otot',l:'Otot rangka menempel pada tulang lewat tendon; otot polos berada di dinding organ dalam.',f:[['Menggerakkan tubuh','Kontraksi menarik tulang melalui tendon.'],['Menjaga postur','Otot menahan tubuh agar tetap tegak.'],['Menghasilkan panas','Kontraksi otot menjadi sumber panas utama tubuh.'],['Menggerakkan organ dalam','Otot polos mendorong makanan dan mengatur pembuluh darah.']],p:[['Serat otot (merah)','Bundel serat panjang yang berisi miofibril penghasil gerak.'],['Perut otot','Bagian tengah yang menggembung saat berkontraksi.'],['Tendon (putih)','Jaringan kuat yang menghubungkan otot ke tulang.']],g:'Kram otot, cedera tarikan, dan distrofi otot.'};
+X.tulang={s:'Sistem rangka',l:'Tersebar di seluruh tubuh; model ini menampilkan tulang paha (femur), tulang terpanjang dan terkuat.',f:[['Menopang tubuh','Rangka menahan berat badan dan menjaga bentuk tubuh.'],['Melindungi organ','Tengkorak melindungi otak, tulang rusuk melindungi jantung dan paru.'],['Membuat sel darah','Sumsum tulang merah menghasilkan sel darah.'],['Menyimpan mineral','Menjadi cadangan kalsium dan fosfor tubuh.']],p:[['Poros (diafisis)','Batang panjang yang kuat dengan rongga sumsum di tengahnya.'],['Kepala femur','Bagian bulat di ujung atas yang masuk ke rongga sendi panggul.'],['Kondilus','Dua tonjolan di ujung bawah yang membentuk sendi lutut.']],g:'Patah tulang, osteoporosis, dan rakhitis.'};
+X.sel={s:'Satuan dasar kehidupan',l:'Ada di seluruh jaringan tubuh; ukurannya hanya sekitar 10 sampai 30 mikrometer sehingga perlu mikroskop.',f:[['Membuat energi','Mitokondria membuat ATP dari nutrisi dan oksigen.'],['Menyimpan DNA','Inti sel menyimpan informasi genetik.'],['Membuat protein','Ribosom dan retikulum endoplasma menyusun protein.'],['Mengatur keluar masuk zat','Membran sel menyeleksi zat yang boleh lewat.']],p:[['Membran sel (transparan)','Selaput tipis yang membungkus dan melindungi isi sel.'],['Inti sel (ungu)','Pusat pengendali yang berisi DNA.'],['Mitokondria (oranye)','Pembangkit energi sel.'],['Badan Golgi dan retikulum endoplasma','Mengemas dan mengangkut protein (hijau tosca dan biru).']],g:'Kanker (pertumbuhan sel tak terkendali), kelainan genetik, dan penyakit mitokondria.'};
+X.sendi={s:'Sistem rangka',l:'Di antara tulang paha, tulang kering, dan tempurung lutut.',f:[['Memungkinkan gerak','Lutut menekuk dan meluruskan tungkai.'],['Menahan beban','Menopang berat badan saat berdiri, berjalan, dan berlari.'],['Meredam benturan','Tulang rawan dan meniskus bekerja sebagai bantalan.'],['Menstabilkan tungkai','Ligamen mencegah tulang bergeser berlebihan.']],p:[['Tulang rawan (biru muda)','Lapisan licin yang menutupi ujung tulang.'],['Meniskus (putih)','Bantalan berbentuk C di antara tulang paha dan tulang kering.'],['Ligamen (cokelat muda)','Tali kuat yang mengikat tulang; ligamen silang menjaga kestabilan depan-belakang.'],['Tempurung lutut (patela)','Tulang kecil di depan yang melindungi sendi.']],g:'Osteoartritis, cedera ligamen (ACL), radang sendi, dan cedera meniskus.'};
+H.pankreas='kurangi gula dan lemak berlebih, batasi alkohol, dan jaga berat badan.';
+H.limpa='hindari benturan keras di perut kiri, lengkapi vaksinasi, dan segera ke dokter bila nyeri perut kiri atas menetap.';
+H.kemih='minum cukup air, jangan menahan buang air kecil, dan jaga kebersihan area kemaluan.';
+H.tiroid='gunakan garam beryodium secukupnya, periksa bila ada benjolan di leher, dan kontrol rutin bila punya riwayat tiroid.';
+H.darah='cukupi zat besi, vitamin B12, dan cairan; periksa darah berkala; donor darah rutin bila sehat.';
+H.otot='olahraga dan latihan beban teratur, cukup protein, peregangan, dan istirahat.';
+H.tulang='cukupi kalsium dan vitamin D, olahraga yang menahan beban, dan hindari merokok.';
+H.sel='makan bergizi, tidur cukup, hindari rokok dan paparan zat berbahaya.';
+H.sendi='jaga berat badan, olahraga rendah benturan, pemanasan sebelum aktivitas, dan hindari cedera.';
+ORDER=['otak','paru','jantung','hati','ginjal','lambung','usus','pankreas','limpa','kemih','tiroid','darah','otot','tulang','sel','sendi'];
+var CAT={otak:'o',paru:'o',jantung:'o',hati:'o',ginjal:'o',lambung:'o',usus:'o',pankreas:'o',limpa:'o',kemih:'o',tiroid:'o',darah:'j',otot:'j',tulang:'j',sel:'j',sendi:'j'};
+var XM={otak:'Otak terdiri dari sekitar 86 miliar neuron yang saling berhubungan lewat sinaps. Belahan kiri dan kanan dihubungkan korpus kalosum sehingga kedua sisi dapat bertukar informasi.',
+paru:'Saat menarik napas, diafragma turun dan rongga dada mengembang sehingga udara terisap masuk. Paru tidak memiliki otot sendiri; gerakannya digerakkan oleh diafragma dan otot antartulang rusuk.',
+jantung:'Jantung bekerja seperti dua pompa. Sisi kanan memompa darah ke paru untuk mengambil oksigen, sedangkan sisi kiri memompa darah kaya oksigen ke seluruh tubuh. Katup menjaga darah mengalir satu arah.',
+hati:'Hati menerima darah dari dua sumber: arteri hepatika membawa darah kaya oksigen, dan vena porta membawa darah penuh nutrisi dari usus untuk diolah lebih dulu. Karena itu hati disebut pabrik kimia tubuh.',
+ginjal:'Setiap hari ginjal menyaring sekitar 180 liter cairan, tetapi hanya 1 sampai 2 liter yang keluar sebagai urin karena sisanya diserap kembali. Ginjal juga menjaga tubuh tidak kelebihan atau kekurangan air.',
+lambung:'Lapisan lendir tebal melindungi dinding lambung dari asam yang dihasilkannya sendiri. Bila lapisan ini rusak, misalnya oleh bakteri H. pylori, dapat timbul radang atau tukak lambung.',
+usus:'Dinding usus halus berlipat dan dipenuhi jonjot sehingga luas permukaannya sangat besar untuk menyerap nutrisi. Triliunan bakteri baik di usus besar membantu mencerna serat dan membuat vitamin tertentu.',
+pankreas:'Pankreas bekerja ganda: sebagai kelenjar eksokrin (enzim ke usus) dan endokrin (hormon ke darah). Gangguan sel beta penghasil insulin menjadi dasar diabetes tipe 1.',
+limpa:'Karena letaknya dekat tulang rusuk kiri, limpa dapat robek saat benturan keras pada perut kiri. Cedera ini serius karena limpa banyak mengandung darah.',
+kemih:'Dinding kandung kemih berlipat saat kosong dan merenggang saat terisi. Saraf mengatur kerja otot dan sfingternya agar berkemih dapat ditahan sampai situasi yang sesuai.',
+tiroid:'Produksi hormon tiroid diatur oleh hormon TSH dari kelenjar hipofisis di otak. Kekurangan hormon membuat tubuh lamban, sedangkan kelebihannya membuat tubuh serba cepat.',
+darah:'Lebih dari separuh darah adalah plasma, cairan kekuningan yang membawa nutrisi dan hormon. Sisanya sel darah (merah, putih, dan trombosit) yang dibuat di sumsum tulang.',
+otot:'Otot bekerja berpasangan: saat satu otot berkontraksi, otot lawannya mengendur, misalnya bisep dan trisep di lengan. Latihan beban membuat serat otot membesar, sedangkan jarang bergerak membuatnya mengecil.',
+tulang:'Tulang adalah jaringan hidup yang terus diperbarui. Bagian luarnya padat, sedangkan bagian dalam di ujung berongga seperti spons dan berisi sumsum. Kalsium dan olahraga menjaga kepadatannya.',
+sel:'Sel yang sama pada organ berbeda dapat berfungsi sangat berbeda, misalnya sel saraf, sel otot, dan sel darah. Sel baru dibuat lewat pembelahan, dan sel yang rusak dapat dihancurkan secara terkendali.',
+sendi:'Rongga sendi diisi cairan sinovial yang melumasi permukaan tulang. Selain sendi engsel seperti lutut, tubuh punya sendi putar (leher), sendi peluru (bahu dan panggul), dan sendi geser (pergelangan tangan).'};
+var cur=null,xr=false,baseScale=1,auto=true,OM=null,mode='marker';
+function applyX(){if(!OM||!OM.cur)return;W[OM.cur].traverse(function(o){if(o.material&&!o.material.userData.keep){o.material.transparent=xr;o.material.opacity=xr?.45:1;o.material.depthWrite=!xr}})}
+AFRAME.registerComponent('organ-model',{
+ init:function(){this.cur=null},
+ set:function(k){var o=this.el.object3D;if(this.cur)o.remove(W[this.cur]);this.cur=k;o.add(W[k]);W[k].scale.setScalar(1);applyX()},
+ tick:function(t,dt){if(!this.cur)return;var g=W[this.cur],o=this.el.object3D;
+  var fr=(mode==='free');o.scale.setScalar(baseScale*(fr?.55:.3));if(fr)o.position.set(0,Math.sin(t/650)*.05,-2.6);else o.position.set(0,.55+Math.sin(t/650)*.03,0);if(auto)o.rotation.y+=dt/1800;
+  if(this.cur==='jantung')g.scale.setScalar(1+.08*Math.pow(Math.max(0,Math.sin(t/165)),4));
+  if(this.cur==='paru'){var b=Math.sin(t/620);g.scale.set(1+.05*b,1+.03*b,1+.05*b)}}
+});
+</script></head>
+<body>
+<a-scene vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; alpha: true" arjs="trackingMethod: best; sourceType: webcam; debugUIEnabled: false; detectionMode: mono;">
+ <a-entity light="type: hemisphere; color: #ffffff; groundColor: #6b3a5a; intensity: 1.0"></a-entity>
+ <a-entity light="type: directional; color: #ffffff; intensity: 1.1" position="1 3 2"></a-entity>
+ <a-marker id="mk" type="pattern" url="marker/penanda.patt" smooth="true" smoothCount="8" smoothTolerance="0.01" smoothThreshold="5">
+  <a-entity id="holder" organ-model></a-entity>
+ </a-marker>
+ <a-marker id="mk2" preset="hiro" smooth="true" smoothCount="8" smoothTolerance="0.01" smoothThreshold="5"></a-marker>
+ <a-entity camera></a-entity>
+</a-scene>
+<div id="ui">
+ <div id="top"><b>❤️ AR Organ Manusia</b><span><button class="pill" onclick="openMenu()">☰ Menu</button><button class="pill" onclick="openM('help')">❔</button></span></div>
+ <div id="modes"><div><button id="m1" class="on" onclick="setMode('marker')">📍 AR Marker</button><button id="m2" onclick="setMode('free')">🖐 Mode Bebas</button></div></div>
+ <div id="tools"><button class="tb" onclick="sc(1.2)">＋</button><button class="tb" onclick="sc(.83)">－</button><button id="rot" class="tb" onclick="toggleRot()">⏸</button><button id="xr" class="tb" onclick="toggleX()">◐</button><button class="tb" onclick="snap()">📸</button><button class="tb" onclick="openM('mkm')">🔳</button><button class="tb" onclick="startQuiz()">📝</button><button id="tur" class="tb" onclick="toggleTur()">🎬</button><button id="snd" class="tb" onclick="toggleSnd()">🔇</button></div>
+ <div id="tip"><div>Marker belum terbaca. Pastikan seluruh bingkai hitam terlihat dan tidak silau, atau coba <b>Mode Bebas</b>.<br><button class="pill" onclick="setMode('free')">Pakai Mode Bebas</button></div></div>
+ <button class="nv l" onclick="nav(-1)">‹</button><button class="nv r" onclick="nav(1)">›</button>
+ <div id="scan"><span>📷 Arahkan kamera ke marker</span></div>
+ <div id="load">Memuat kamera…<small>Izinkan akses kamera saat diminta</small></div>
+ <div id="mkm" class="modal"><div class="mbox" style="text-align:center"><h2>Marker AR</h2><p style="color:#94a3b8;font-size:14px">Tampilkan gambar ini di layar lain (laptop atau ponsel kedua) atau cetak, lalu arahkan kamera ke marker.</p><img src="marker/penanda.png" alt="Marker" style="width:100%;max-width:420px;background:#fff;border-radius:12px"><p><button class="pill" onclick="closeM()">Tutup</button> <a class="pill" href="marker/penanda.png" download>Unduh</a></p></div></div>
+ <div id="help" class="modal"><div class="mbox"><h2>Cara memakai</h2><ol><li>Izinkan akses kamera saat diminta.</li><li>Siapkan marker: cetak, atau tampilkan di layar lain lewat tombol 🔳.</li><li>Arahkan kamera ke marker, organ 3D akan muncul di atasnya.</li><li>Geser jari untuk memutar, cubit untuk zoom, pilih organ lewat tombol di bawah.</li><li>Tidak punya marker? Pilih <b>Mode Bebas</b>: organ melayang di depan kamera.</li></ol><p style="color:#94a3b8;font-size:13px;line-height:1.7">＋ － ukuran · ⏸ putar otomatis · ◐ tembus pandang · 📸 simpan foto · 🔳 tampilkan marker · 📝 quiz</p><p><button class="pill" style="background:#f43f5e" onclick="closeM()">Mulai</button></p></div></div>
+ <div id="quiz" class="modal"><div class="mbox" id="qbox"></div></div>
+ <div id="menu" class="modal"><div class="mbox"><h2>Jelajahi</h2><p id="mprog" style="color:#94a3b8;font-size:14px"></p><div id="mgrid"></div><p><button class="pill" onclick="closeM()">Tutup</button></p></div></div>
+ <div id="sheet"><div id="card"><div id="hd" onclick="this.parentNode.classList.toggle('min')"></div><h2 id="t"></h2><div id="seg"></div><div id="tabc"></div></div><div id="cats"><button class="on" onclick="cat('all',this)">Semua</button><button onclick="cat('o',this)">Organ dalam</button><button onclick="cat('j',this)">Jaringan dan sel</button></div><div id="chips"></div></div>
+</div>
+<script>
+function $(i){return document.getElementById(i)}
+function renderTab(){var k=cur,d=D[k],x=X[k],h='';
+ if(curTab===0)h='<small style=color:#f43f5e;font-weight:600>'+x.s.toUpperCase()+'</small><p>'+d.d+'</p><p>'+XM[k]+'</p><p class=lk>📍 '+x.l+'</p><small>'+d.f+'</small>';
+ else if(curTab===1)h=x.f.map(function(a,i){return'<div class=it><b>'+(i+1)+'. '+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
+ else if(curTab===2)h=x.p.map(function(a){return'<div class=it><b>'+a[0]+'</b><span>'+a[1]+'</span></div>'}).join('');
+ else h='<div class=it><b>⚠️ Gangguan umum</b><span>'+x.g+'</span></div><div class=it><b>🛡️ Cara menjaga</b><span>'+H[k]+'</span></div>';
+ $('tabc').innerHTML=h;[].forEach.call($('seg').children,function(b,i){b.classList.toggle('on',i===curTab)})}
+var seenS={};function show(k){cur=k;OM.set(k);var d=D[k];seenS[k]=1;if(snd)say(k);document.documentElement.style.setProperty('--oc',d.a);$('t').textContent=d.e+' '+d.n;curTab=0;renderTab();[].forEach.call($('chips').children,function(b){var on=b.dataset.k===k;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest'})})}
+function toggleX(){xr=!xr;applyX();$('xr').textContent=xr?'◑':'◐'}
+function sc(f){baseScale=Math.min(2.5,Math.max(.4,baseScale*f))}
+function toggleRot(){auto=!auto;$('rot').textContent=auto?'⏸':'▶'}
+ORDER.forEach(function(k){var b=document.createElement('button');b.dataset.k=k;b.textContent=D[k].e+' '+D[k].n;b.onclick=function(){show(k)};$('chips').appendChild(b)});
+TN.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.onclick=function(){curTab=i;renderTab()};$('seg').appendChild(b)});
+var sceneEl=document.querySelector('a-scene');
+function boot(){OM=$('holder').components['organ-model'];show('otak')}
+if(sceneEl.hasLoaded)boot();else sceneEl.addEventListener('loaded',boot);
+var tipOn=false;function hideLoad(){$('load').style.display='none';if(!tipOn){tipOn=true;setTimeout(function(){if(!everFound&&mode==='marker')$('tip').style.display='block'},9000)}}
+window.addEventListener('arjs-video-loaded',hideLoad);setTimeout(hideLoad,12000);
+var Q=[
+["Bagian otak yang mengatur keseimbangan dan koordinasi gerak adalah…",["Otak kecil (cerebellum)","Otak besar","Batang otak","Kelenjar hipofisis"],0,"Otak kecil menjaga keseimbangan dan menghaluskan gerakan tubuh."],
+["Kira-kira berapa berat otak orang dewasa?",["0,2 kg","1,4 kg","3 kg","5 kg"],1,"Otak dewasa beratnya sekitar 1,4 kg."],
+["Pertukaran oksigen dan karbon dioksida terjadi di…",["Trakea","Bronkus","Alveolus","Laring"],2,"Alveolus adalah kantong udara kecil tempat gas berpindah antara udara dan darah."],
+["Berapa jumlah paru-paru manusia?",["1","2","3","4"],1,"Manusia punya dua paru-paru, kiri dan kanan. Paru kanan sedikit lebih besar."],
+["Organ dalam terbesar pada tubuh manusia adalah…",["Lambung","Ginjal","Limpa","Hati"],3,"Hati adalah organ dalam terbesar, beratnya sekitar 1,5 kg."],
+["Cairan empedu untuk mencerna lemak dibuat oleh…",["Hati","Lambung","Pankreas","Usus besar"],0,"Empedu dibuat oleh hati dan disimpan di kantong empedu."],
+["Apa kemampuan istimewa hati?",["Menghasilkan oksigen","Dapat tumbuh kembali sebagian","Menyimpan memori","Memompa darah"],1,"Hati mampu beregenerasi setelah sebagian diangkat."],
+["Penyerapan nutrisi dari makanan terutama terjadi di…",["Usus halus","Usus besar","Kerongkongan","Paru-paru"],0,"Dinding usus halus punya banyak jonjot (vili) yang memperluas area penyerapan."],
+["Kira-kira berapa panjang usus halus orang dewasa?",["50 cm","1 meter","6–7 meter","20 meter"],2,"Usus halus sangat panjang agar penyerapan nutrisi maksimal."],
+["Fungsi utama usus besar adalah…",["Membuat empedu","Menyerap air dan membentuk feses","Pertukaran gas","Mengatur emosi"],1,"Usus besar menyerap air dan mineral dari sisa makanan."],
+["Berapa jumlah ruang pada jantung manusia?",["4","2","3","6"],0,"Jantung punya dua serambi (atrium) dan dua bilik (ventrikel)."],
+["Pembuluh darah terbesar yang keluar dari jantung adalah…",["Aorta","Vena cava","Kapiler","Arteri paru"],0,"Aorta membawa darah kaya oksigen ke seluruh tubuh."],
+["Detak jantung dewasa saat istirahat rata-rata…",["60–100 kali per menit","20–30 kali per menit","150–200 kali per menit","300 kali per menit"],0,"Detak istirahat normal dewasa sekitar 60–100 kali per menit."],
+["Fungsi utama ginjal adalah…",["Menyaring darah dan membentuk urin","Membuat empedu","Menyerap nutrisi","Memompa darah"],0,"Ginjal membuang limbah dan kelebihan cairan lewat urin."],
+["Saluran yang membawa urin dari ginjal ke kandung kemih adalah…",["Ureter","Trakea","Kerongkongan","Aorta"],0,"Ureter menyalurkan urin dari ginjal menuju kandung kemih."],
+["Asam yang dihasilkan lambung untuk membantu pencernaan adalah…",["Asam klorida (HCl)","Asam sitrat","Asam laktat","Asam folat"],0,"Asam lambung membunuh kuman dan mengaktifkan enzim pencernaan."],
+["Saluran yang menghubungkan mulut dengan lambung adalah…",["Kerongkongan (esofagus)","Trakea","Usus halus","Ureter"],0,"Kerongkongan mendorong makanan ke lambung lewat gerakan peristaltik."],
+["Makanan yang telah diaduk di lambung berubah menjadi bubur cair bernama…",["Kimus","Empedu","Urin","Plasma"],0,"Kimus kemudian dikirim ke usus halus."]];
+
+Q=Q.concat([
+['Sel darah yang membawa oksigen adalah…',['Sel darah merah','Sel darah putih','Trombosit','Plasma'],0,'Hemoglobin pada sel darah merah mengikat oksigen.'],
+['Trombosit berperan dalam…',['Pembekuan darah','Pengangkutan oksigen','Pencernaan lemak','Pembuatan urin'],0,'Trombosit menutup luka agar perdarahan berhenti.'],
+['Jaringan yang menghubungkan otot dengan tulang disebut…',['Tendon','Ligamen','Meniskus','Sumsum'],0,'Tendon menghubungkan otot ke tulang, sedangkan ligamen menghubungkan tulang ke tulang.'],
+['Berapa jumlah tulang orang dewasa?',['206','100','300','450'],0,'Orang dewasa memiliki 206 tulang.'],
+['Organel penghasil energi (ATP) di dalam sel adalah…',['Mitokondria','Inti sel','Ribosom','Membran sel'],0,'Mitokondria dikenal sebagai pembangkit energi sel.'],
+['Hormon penurun gula darah (insulin) dihasilkan oleh…',['Pankreas','Tiroid','Limpa','Kandung kemih'],0,'Sel beta pankreas menghasilkan insulin.'],
+['Lapisan licin yang menutupi ujung tulang pada sendi adalah…',['Tulang rawan','Tendon','Plasma','Sumsum'],0,'Tulang rawan mengurangi gesekan dan meredam benturan.'],
+['Kelenjar berbentuk kupu-kupu di leher yang mengatur metabolisme adalah…',['Tiroid','Limpa','Pankreas','Hati'],0,'Tiroid menghasilkan hormon T3 dan T4.'],
+['Organ yang menyaring darah dan mendaur ulang sel darah merah tua adalah…',['Limpa','Kandung kemih','Lambung','Tiroid'],0,'Pulpa merah limpa menyaring sel darah merah yang tua atau rusak.']]);
+function cat(c,btn){[].forEach.call($('cats').children,function(b){b.classList.toggle('on',b===btn)});[].forEach.call($('chips').children,function(b){b.style.display=(c==='all'||CAT[b.dataset.k]===c)?'':'none'})}
+function nav(s){show(ORDER[(ORDER.indexOf(cur)+s+ORDER.length)%ORDER.length])}
+function openMenu(){var g=$('mgrid');g.innerHTML='';[['o','Organ dalam'],['j','Jaringan, sel, dan sistem tubuh']].forEach(function(c){var h=document.createElement('div');h.className='mh';h.textContent=c[1];g.appendChild(h);
+ ORDER.forEach(function(k){if(CAT[k]!==c[0])return;var d=D[k],b=document.createElement('button');b.className='mc'+(seenS[k]?' seen':'');b.style.setProperty('--a',d.a);b.style.setProperty('--b',d.b);b.innerHTML='<i>'+d.e+'</i><b>'+d.n+'</b><span>'+X[k].s+'</span>';b.onclick=function(){show(k);closeM()};g.appendChild(b)})});
+ $('mprog').textContent='Dipelajari: '+Object.keys(seenS).length+' / '+ORDER.length+' objek';openM('menu')}
+var turT=null,turOn=false,snd=false;
+function say(k){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();var d=D[k],u=new SpeechSynthesisUtterance(d.n+'. '+d.d+' '+XM[k]);u.lang='id-ID';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function toggleSnd(){snd=!snd;$('snd').textContent=snd?'🔊':'🔇';if(snd)say(cur);else if(window.speechSynthesis){try{speechSynthesis.cancel()}catch(e){}}}
+function turStep(){if(!turOn)return;nav(1);turT=setTimeout(turStep,snd?32000:12000)}
+function toggleTur(){turOn=!turOn;$('tur').textContent=turOn?'⏹':'🎬';clearTimeout(turT);if(turOn){turT=setTimeout(turStep,snd?32000:12000)}}
+var found=false,everFound=false,lastMk=null,camObj=null;
+function setMode(m){mode=m;$('m1').classList.toggle('on',m==='marker');$('m2').classList.toggle('on',m==='free');
+ var h=$('holder').object3D;h.rotation.x=0;
+ if(m==='free'){camObj.add(h);$('scan').style.display='none';$('tip').style.display='none'}
+ else{(lastMk||$('mk')).object3D.add(h);$('scan').style.display=found?'none':'block'}}
+['mk','mk2'].forEach(function(id){var m=$(id);
+ m.addEventListener('markerFound',function(){lastMk=m;found=everFound=true;$('tip').style.display='none';if(mode==='marker'){m.object3D.add($('holder').object3D);$('scan').style.display='none'}});
+ m.addEventListener('markerLost',function(){found=false;if(mode==='marker')$('scan').style.display='block'})});
+sceneEl.addEventListener('loaded',function(){camObj=document.querySelector('[camera]').object3D});
+if(sceneEl.hasLoaded)camObj=document.querySelector('[camera]').object3D;
+var tl=document.createElement('div');tl.id='touch';document.body.appendChild(tl);
+var tp={},ld=0;
+tl.addEventListener('pointerdown',function(e){tl.setPointerCapture(e.pointerId);tp[e.pointerId]=e;auto=false;$('rot').textContent='▶'});
+tl.addEventListener('pointermove',function(e){var o=tp[e.pointerId];if(!o)return;var ids=Object.keys(tp),h=$('holder').object3D;
+ if(ids.length===2){var a=tp[ids[0]],b=tp[ids[1]];if(e.pointerId==ids[0])a=e;else b=e;var d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(ld)baseScale=Math.min(2.5,Math.max(.4,baseScale*d/ld));ld=d}
+ else{h.rotation.y+=(e.clientX-o.clientX)*.012;h.rotation.x=Math.max(-1.2,Math.min(1.2,h.rotation.x+(e.clientY-o.clientY)*.012))}tp[e.pointerId]=e});
+function up(e){delete tp[e.pointerId];ld=0}
+tl.addEventListener('pointerup',up);tl.addEventListener('pointercancel',up);
+function openM(id){closeM();$(id).classList.add('open')}
+function closeM(){[].forEach.call(document.querySelectorAll('.modal'),function(m){m.classList.remove('open')})}
+function snap(){try{var v=document.querySelector('video'),c=sceneEl.canvas,w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio||1,2),o=document.createElement('canvas');o.width=w*r;o.height=h*r;var x=o.getContext('2d');x.fillStyle='#0b1120';x.fillRect(0,0,o.width,o.height);
+ if(v&&v.videoWidth){var s=Math.max(o.width/v.videoWidth,o.height/v.videoHeight),dw=v.videoWidth*s,dh=v.videoHeight*s;x.drawImage(v,(o.width-dw)/2,(o.height-dh)/2,dw,dh)}
+ sceneEl.renderer.render(sceneEl.object3D,sceneEl.camera);x.drawImage(c,0,0,o.width,o.height);
+ x.font=(14*r)+'px sans-serif';x.fillStyle='#fff';x.fillText('AR Organ Manusia - '+D[cur].n,12*r,o.height-14*r);
+ o.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ar-organ-'+cur+'.png';a.click()})}catch(e){alert('Tidak dapat menyimpan gambar di perangkat ini.')}}
+var qs=[],qi=0,sc2=0,lock=false;
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function startQuiz(){qs=shuf(Q.map(function(x){return{q:x[0],o:shuf(x[1].map(function(t,i){return{t:t,ok:i===x[2]}})),e:x[3]}})).slice(0,10);qi=0;sc2=0;openM('quiz');drawQ()}
+function drawQ(){lock=false;var q=qs[qi];$('qbox').innerHTML='<div class=qm><span>Soal '+(qi+1)+' / '+qs.length+'</span><span>Skor: '+sc2+'</span></div><div class=bar><i style=width:'+(qi/qs.length*100)+'%></i></div><h3>'+q.q+'</h3>'+q.o.map(function(o,i){return'<button class=opt onclick=ans('+i+')>'+o.t+'</button>'}).join('')+'<div id=fb></div><div id=nx></div><p><button class=pill onclick=closeM()>Tutup</button></p>'}
+function ans(i){if(lock)return;lock=true;var q=qs[qi];[].forEach.call(document.querySelectorAll('.opt'),function(b,k){if(q.o[k].ok)b.classList.add('ok');else if(k===i)b.classList.add('no')});var ok=q.o[i].ok;if(ok)sc2++;
+ $('fb').innerHTML=(ok?'✅ <b>Benar!</b> ':'❌ <b>Kurang tepat.</b> ')+q.e;$('nx').innerHTML='<button class=pill style=background:#f43f5e onclick=nextQ()>'+(qi+1<qs.length?'Lanjut →':'Lihat hasil')+'</button>'}
+function nextQ(){qi++;if(qi<qs.length)drawQ();else result()}
+function result(){var best=sc2;try{best=Math.max(sc2,+localStorage.getItem('bestAR')||0);localStorage.setItem('bestAR',best)}catch(e){}
+ var p=sc2/qs.length,m=p>=.9?['🏆','Luar biasa!']:p>=.7?['🎉','Bagus sekali!']:p>=.5?['👍','Lumayan, pelajari lagi organnya.']:['📚','Ayo belajar lagi lewat tampilan organ.'];
+ $('qbox').innerHTML='<div style=text-align:center><div style=font-size:56px>'+m[0]+'</div><h2>'+sc2+' / '+qs.length+'</h2><p>'+m[1]+'</p><p style=color:#94a3b8>Skor terbaik: '+best+'</p><button class=pill style=background:#f43f5e onclick=startQuiz()>Ulangi</button> <button class=pill onclick=closeM()>Tutup</button></div>'}
+function noCam(){setMode('free');hideLoad()}
+window.addEventListener('camera-error',function(){$('load').style.display='flex';$('load').innerHTML='Kamera tidak dapat diakses<small>Izinkan kamera di pengaturan browser lalu muat ulang. Jika dibuka dari aplikasi lain (WhatsApp, Instagram), buka lewat Chrome atau Safari.</small><button class=pill style=background:#f43f5e onclick=noCam()>Lanjut tanpa kamera</button>'});
+try{if(!localStorage.getItem('arHelp')){openM('help');localStorage.setItem('arHelp',1)}}catch(e){}
+</script><noscript>Aktifkan JavaScript untuk memakai aplikasi ini.</noscript></body></html>
